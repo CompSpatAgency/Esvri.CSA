@@ -225,9 +225,9 @@ output:
     ret
 
 .section .rdata,"a"
-title:        .asciz "\r\nESVRI 06-R4   ATTEMPT 1   ENTRY   Page 1   Path numbers in hex"
+title:        .asciz "\r\nESVRI 06-R5 K1   ATTEMPT 1   ENTRY   Page 1   Path numbers in hex"
 more:         .asciz "Continued on page 2"
-second:       .asciz "ESVRI 06-R4   ATTEMPT 1   ENTRY   Page 2   Path numbers in hex"
+second:       .asciz "ESVRI 06-R5 K1   ATTEMPT 1   ENTRY   Page 2   Path numbers in hex"
 clipped:      .asciz "Receipt incomplete. Text limit reached."
 no_wait:      .asciz "No pause available."
 stall_failed: .asciz "Pause failed. No further wait."

@@ -463,11 +463,12 @@ check_core:
     jnz .Lstop
     call ready_notice
     jnc .LnoticeFail
+    call observe_keyboard
     call refresh
     jnc .LnoticeFail
     call attempt_exit
 .LnoticeFail:
-    line "STOP transfer refused. Boot Services active."
+    line "STOP transfer refused. Boot Services active." 
     jmp .Lend
 .Lstop:
     cmp ebp,13
@@ -658,9 +659,10 @@ attempt_exit:
     mov qword ptr [rip+map_key],0
     jmp rax
 .include "Reach/board.inc"
+.include "Reach/keyboard.inc"
 
-# A stale key means another map and another check.
-# Leave the screen alone on the retry.
+# Initial and stale-key plans go through the same checks. The retry
+# cannot reach ConOut, probe protocols, allocate or draw a second mark.
 .text
 refresh:
     sub rsp,40
@@ -678,6 +680,15 @@ refresh:
     cmp qword ptr [rip+attempts],0
     jne 1f
     call observe_board
+    lea rsi,[rip+key_path]
+    lea rdi,[r13+16]
+    mov ecx,5
+    rep movsq
+    mov rax,[rip+active]
+    stosq
+    lea rdi,[r13+3584]
+    mov ecx,16
+    rep movsq
     jmp 2f
 1:  mov rax,[rip+plan+104]
     mov qword ptr [rax+409600+221184+8],6

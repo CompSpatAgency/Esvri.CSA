@@ -1,11 +1,14 @@
 .text
 # The accepted page sits in Core's retired table reserve, outside all six offers.
 .set accepted,212992
-# RAX is the scan code or zero. A turn still needs a tick.
+# RAX holds one permitted scan or zero. Service only a delivered tick.
 turn:
     cld
     mov qword ptr [r14+1896],0
-    cmp rax,255
+    test rax,rax
+    jz 1f
+    call claim_scan
+1:  cmp rax,255
     ja .LturnStop
     mov rdx,cr3
     cmp rdx,[r14+56]

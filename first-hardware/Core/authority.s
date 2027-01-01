@@ -502,6 +502,7 @@ check_return:
 return_roles:
     lea rsi,[rip+.LexpectedReturn]
     lea rdi,[rip+.LreturnOps]
+check_suppliers:
 1:  lodsd
     test eax,eax
     jz 2f

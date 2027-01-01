@@ -1,5 +1,5 @@
 ::0003
-# The scan code stays zero on this build.
+# One clock visit can carry a scan code. Zero starts without input.
 ! |< >| READ
 ! [+ +] PLUS
 ! [- -] SUB_
