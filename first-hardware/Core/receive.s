@@ -101,18 +101,21 @@ receive:
     jne .Lafter
     mov qword ptr [r14+2024],4
     call label
+    call start_input
 .LnextPulse:
     call clock_wait
-    xor eax,eax
+    call sample_input
     call turn
+    cmp eax,2
+    je .Lafter
     test eax,eax
-    jnz .Lafter
-    cmp qword ptr [r14+1896],1
-    jne .Lafter
-    cmp qword ptr [r14+1088],0
-    jne .Lafter
+    jz .Lheartbeat
+    call record_action
+    jmp .Lredraw
+.Lheartbeat:
     test byte ptr [r14+128],3
     jnz .LnextPulse
+.Lredraw:
     call label
     jmp .LnextPulse
 .Lafter:
@@ -121,13 +124,12 @@ stop:
     hlt
     jmp stop
 
-# Keep the last completed stage on screen if a turn fails.
-# Keep the counter in the top right, clear of the pose.
+# Leave the last action up until another tap is accepted.
 label:
     cld
     lea rdi,[r14+217088]
     mov rsi,rdi
-    mov rax,0x0045203141203452
+    mov rax,0x004520314b203552
     mov [rdi],rax
     add rdi,7
     mov eax,[r14+192]
@@ -139,14 +141,16 @@ label:
     mov word ptr [rdi],0x5420
     add rdi,2
     mov eax,[r14+128]
-    and eax,0xffffff
+    and eax,0xffff
     call .LhudDigits
     mov word ptr [rdi],0x4620
     add rdi,2
-    mov eax,[r14+1664]
+    movzx eax,word ptr [r14+1664]
     call .LhudDigits
-    mov word ptr [rdi],0x4420
-    add rdi,2
+    mov byte ptr [rdi],0
+    lea rdi,[r14+217152]
+    mov byte ptr [rdi],'D'
+    inc rdi
     mov eax,[r14+221184+8]
     test eax,eax
     jnz 1f
@@ -156,16 +160,49 @@ label:
     jmp 2f
 1:  inc eax
 2:  call .LhudDigits
+    mov word ptr [rdi],0x5020
+    add rdi,2
+    movzx eax,byte ptr [r14+io+16]
+    call .LhudDigits
+    mov word ptr [rdi],0x4b20
+    add rdi,2
+    movzx eax,byte ptr [r14+io+128]
+    call .LhudDigits
+    mov word ptr [rdi],0x4220
+    add rdi,2
+    movzx eax,word ptr [r14+io+136]
+    call .LhudDigits
+    cmp qword ptr [r14+io+264],0
+    je .LdrawBadge
+    mov word ptr [rdi],0x4120
+    add rdi,2
+    movzx eax,word ptr [r14+io+224]
+    call .LhudDigits
+    mov byte ptr [rdi],'/'
+    inc rdi
+    movzx eax,word ptr [r14+io+232]
+    call .LhudDigits
+    mov word ptr [rdi],0x4820
+    add rdi,2
+    movzx eax,word ptr [r14+io+256]
+    call .LhudDigits
+.LdrawBadge:
     mov byte ptr [rdi],0
     mov rbp,[r14+1560]
     shl rbp,2
-    imul rax,rbp,16
+    imul rax,rbp,12
     mov r8,videoBase
     add r8,rax
     mov rax,[r14+1544]
     lea r8,[r8+rax*4-368*4]
+    mov rbx,r8
+    call .LbadgeRow
+    imul rax,rbp,22
+    lea r8,[rbx+rax]
+    lea rsi,[r14+217152]
+.LbadgeRow:
     mov r9,r8
-    mov edx,28
+    mov edx,22
 1:  mov rdi,r9
     mov ecx,360
     mov eax,0x152931
@@ -173,7 +210,7 @@ label:
     add r9,rbp
     dec edx
     jnz 1b
-    imul rax,rbp,7
+    imul rax,rbp,4
     lea r8,[r8+rax+32]
     mov r13d,28
 2:  lodsb

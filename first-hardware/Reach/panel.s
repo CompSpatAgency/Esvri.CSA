@@ -38,7 +38,7 @@ use_roles: .ascii "wantpane0000panesrcAsrcBtiedrefswantusedrefstakebaselowstakes
 s_names: .ascii "pickhitAhitsback"
 u_names: .ascii "slotusedbasespanskip"
 masks: .byte 2,6,2,2,7
-mark_title: .asciz "ESVRI 06-R4   ATTEMPT 1   Files verified. Checking handoff."
+mark_title: .asciz "ESVRI 06-R5 K1   ATTEMPT 1   Files verified. Checking handoff."
 .text
 .global phase,verified,issued,masks
 .global panel
@@ -70,7 +70,7 @@ panel:
     mov qword ptr [r13+296],1
     call ordinary
     jnc .Lrule
-    # With the tether gone all five columns have to be empty.
+    # Comparisons have no entry to the writer. Check all five empty columns.
     lea rdi,[rip+test_rule]
     lea rsi,[rip+use_rule]
     mov ecx,1942
@@ -540,7 +540,7 @@ panel_codes:
     .asciz "Active EDID failed validation"
 
 .section .rdata,"a"
-ready_line: .asciz "06-R4 A1  Mark 1 complete. Core preflight=00. Checking final map."
+ready_line: .asciz "06-R5 K1  Mark 1 complete. Core preflight=00. Checking final map."
 .text
 .global ready_notice
 ready_notice:

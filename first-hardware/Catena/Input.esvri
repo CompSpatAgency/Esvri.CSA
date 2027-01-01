@@ -1,0 +1,82 @@
+::0023
+# The device path and the board report belong to this launch.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <= => SAME
+! <? ?> LT__
+! &{ }& BITS
+! |{ }| EITH
+:MAIN
+flag |< 0000 0008 >|
+fail |< 0008 0008 >|
+path |< 0016 0008 >|
+many |< 0024 0008 >|
+vend |< 0032 0002 >|
+kind |< 0034 0002 >|
+hops |< 0040 0008 >|
+seen |< 0048 0008 >|
+here |< 0056 0008 >|
+arch &{ flag 0002 }&
+port <= arch 0002 =>
+okay <= fail 0000 =>
+good <= path 0000 =>
+only <= many 0001 =>
+eisa [+ 8424 8424 +]
+make <= vend eisa =>
+oldK <= kind 0769 =>
+newK <= kind 0771 =>
+keys |{ oldK newK }|
+term &{ make keys }&
+root <? 0000 hops ?>
+near <? hops 0017 ?>
+line &{ root near }&
+node &{ term line }&
+born <? 0000 seen ?>
+same <= here seen =>
+live &{ born same }&
+full <= size 0128 =>
+have &{ port okay }&
+pick &{ good only }&
+from &{ pick node }&
+both &{ have from }&
+once &{ live full }&
+back &{ both once }&
+
+# Commit a tap only when the break belongs to that make.
+numb |< 0064 0008 >|
+lead |< 0072 0008 >|
+next |< 0080 0008 >|
+last |< 0088 0008 >|
+then |< 0096 0008 >|
+time |< 0104 0008 >|
+unit |< 0112 0008 >|
+mode |< 0120 0008 >|
+held <= unit here =>
+span [- time then -]
+soon <? span 0017 ?>
+tick <? 0000 then ?>
+aged &{ soon tick }&
+safe &{ held aged }&
+frsh &{ back safe }&
+pair <= numb 0002 =>
+trip <= numb 0003 =>
+down <= lead 0017 =>
+hitB <= lead 0029 =>
+upAA <= next 0145 =>
+upBA <= next 0240 =>
+upBB <= last 0029 =>
+endA &{ down upAA }&
+endB &{ upBA upBB }&
+allB &{ hitB endB }&
+fits <? mode 0002 ?>
+diff <= mode 0001 =>
+anyB <= diff 0000 =>
+setA &{ fits pair }&
+setB &{ anyB trip }&
+tapA &{ setA endA }&
+tapB &{ setB allB }&
+rule |{ tapA tapB }|
+send &{ rule frsh }&
+scan [* send 0017 *]
