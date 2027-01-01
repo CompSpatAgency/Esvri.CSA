@@ -1,0 +1,23 @@
+::0001
+# Refuse a partial map. Never carry its key into a second attempt.
+! |< >| READ
+! [+ +] PLUS
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+back &{ fits safe }&
+fits &{ full fewr }&
+safe &{ rows step }&
+step <? 0039 wide ?>
+rows <? 0000 many ?>
+fewr <? many 0257 ?>
+full <= read span =>
+span [* many wide *]
+read |< 0008 0008 >|
+wide |< 0024 0008 >|
+many |< 0048 0008 >|
+next [+ 0002 0000 +]
+

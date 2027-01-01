@@ -1,0 +1,24 @@
+! |< >| READ
+! <= => SAME
+! &{ }& BITS
+! <? ?> LT__
+:MAIN
+back &{ live hand }&
+live &{ same call }&
+same <= born this =>
+call &{ once good }&
+once <= used 0002 =>
+good <= sfsR 0002 =>
+hand &{ tied both }&
+tied <= from curr =>
+both &{ part have }&
+part <= rule 0001 =>
+have <? 0000 face ?>
+born |< 0000 0008 >|
+this |< 0008 0008 >|
+from |< 0016 0008 >|
+curr |< 0024 0008 >|
+face |< 0032 0008 >|
+used |< 0040 0008 >|
+sfsR |< 0048 0008 >|
+rule |< 0056 0008 >|

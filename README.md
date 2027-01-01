@@ -1,51 +1,96 @@
-# Esvri.CSA
+# moving back to hardware
 
-Computational Spatial Agency
+something i probably shouldve mentioned when i first put this up here..
 
-if you just want to see it run the ISO's already in here. Install QEMU and run `Start-Esvri.cmd` on Windows or `sh start` on Linux. Click inside the window. H hides the controls and brings them back.
+im bringing this repo together from work my team and i have been doing locally for quite awhile. alot of what youll see making its way in here is work weve already done and are just now getting around to making public.
 
-## How I got here
+id like to bring it over in stages as we get the architecture compiled and give you some idea of how we got from one thing to the next and why we decided to do some of the things we did along the way.
 
-how much of what you do with a computer would you have ever thought to do had you not already seen somebody else do it?
+so bear with us. theres only a few of us and we're doing all of this without any funding.
 
-I mean give somebody the hardware we have available today, without ever having seen or experienced what anybody else had done with it.. would they have even thought to use a screen the way we do?
+at this point in development we were already booting into the world, moving around in it and had gotten quite a bit of what we wanted working thru the Catena.
 
-Id been messing around with wikilinks and backlinks like you use in Obsidian for quite awhile.
+moving back onto actual hardware was the next logical step.
 
-Say ive got something in one of my notes that has something to do with whats in another one. Well i can already get to that note and once im there i can find out what other notes have made a reference to it.
+we'd been thru quite a bit of this before with EsvriCore and EsvriTIG so we had a pretty good idea of what we were going to run into. what i was curious about this time was how much of what we'd previously written to get us there could be established thru the relationships in the Catena itself.
 
-what i got to wondering was why couldnt i establish what i wanted done when you followed that relationship?
+and how much of that assembly were we still going to need to write.
 
-I ended up calling those connections tethers.
+one of the things about working in a virtual machine is you get pretty familiar with whats going to be there when you turn it on. hell for the most part youre the one that put it there.
 
-Before i started on this one id already spent quite awhile working with Python and alot of Rust. My team and I had gotten pretty far along with EsvriCore and EsvriTIG.
+well what happens when i put Esvri on a usb and stick it in the side of a laptop?
 
-With EsvriCore we got into memory, interrupts, the privilege rings of the processor and what had access to what.
+I know which usb i put it on. I know which side of the laptop i plugged it into and whats supposed to be on it.
 
-That little world you can move around in when you run the ISO is running in Ring 3. One of the things i got curious about was how much of the machine do i really need to give it access to just to get that picture on the screen?
+how much of that can Esvri find out for itself?
 
-EsvriTIG was short for Typed Instruction Graph. Thats where we got into having one instruction depend on the result of another one somewhere else in the graph.
+We started getting into what information was already available to us from the time the machine was turned on. What the firmware had already established about the hardware, what it was willing to let us use and how much of that information we could still depend on once we took over.
 
-And we had that working
+something else id gotten pretty particular about by this point was knowing where an answer came from.
 
-But here i am trying to figure out how to get things to execute thru relationships and im still going back into Rust to tell the machine how to understand those relationships.
+you can ask two entirely different things and get the same answer. Somewhere down the line one of those answers might change and if ive established a relationship with the wrong one i may never know it until i actually need it to do something.
 
-why am I writting this in Rust?
+we'd already run into that several times working with the Catena.
 
-So i ditched Rust for this one and started writting x86-64 assembly by hand.
+and now we're talking about memory addresses on somebody's actual computer.
 
-One of the things i ran across in all the research i was doing was a form of medieval writing called a catena. They'd take what different people had written about the same passage and string it all together. I was already calling the connections tethers so when i looked up catena and saw it meant “chain” i figured that made sense
+So we spent quite a bit of time with a little 64mb partition on a usb drive and a Lenovo laptop.
 
-The Loom is what i ended up calling the part that reads the Catena and works thru those relationships.
+At first all i wanted Esvri to do was tell me what it could establish about how it got there. Then whether or not it could go back to that same place and get the rest of what it needed without having to go looking thru everything else i had plugged into or installed on the laptop.
 
-And then i started questioning the assembly too..
+we got that working and moved on to the display.
 
-i mean if i can establish what i want done thru the relationships in the Catena, where to go get whatever it needs from somewhere else and what i want back when its done.. why am I still going back into assembly and writting the very thing thats supposed to understand all that in the first place?
+Now i can take a picture of whats on my screen and tell you with quite a bit of certainty that i have a display lol.
 
-how much of that can i get Esvri to put together itself?
+but which one is Esvri looking at? Is it the one im looking at? and just because we've established a relationship with something that can tell us where that display is does that mean we should be able to write to it?
 
-We've gotten Esvri to put together a Reader that can work thru some of the earlier definitions we wrote. Thats in here too. It runs separately. The world still uses the Loom.
+i wanted those to be two separate things.
 
-We still had to write the part that understands how to put that Reader together.
+We got to where we could withdraw the tether that allowed us to use the display and still have everything we knew about that display available to us.
 
-well how much of that can we get it to put together too?
+put it back and we could use it again.
+
+Somewhere in the middle of all this we ended up with a little red 1 on a blue background in the top right corner of my screen.
+
+984 pixels.
+
+We'd already had an entire world rendering in QEMU and here we were trying to get 984 pixels on a laptop.
+
+There was quite a bit more going on behind that little 1 though. By then Esvri had established where it came from, gotten the rest of itself off the usb, worked thru the relationships it needed from the Catena and established where everything was going to go in memory.
+
+we were still handing control back to the firmware when we were done.
+
+the next part was keeping it.
+
+Something i thought was interesting when we got around to this was how much wed already established in the Catena that we werent taking advantage of yet.
+
+why do i need a keyboard to see the ground?
+
+I understand needing something to tell Esvri i want to walk across it but why does whether or not i have a working keyboard have anything to do with the ground being there when i get there?
+
+we'd already established what could get that first picture started without any input from me. We were stopping it somewhere else before it ever got the opportunity to do it.
+
+We got thru the firmware handoff, took over the memory mappings, interrupts and timing and got the world running in Ring 3 on the Lenovo.
+
+Theres still quite a bit of handwritten assembly involved in all of this. The Loom reads the relationships and theres still things we have to supply for it to actually do anything with what it gets back.
+
+how much of that we can eventually have Esvri supply itself is something we'll probably be working on for quite awhile.
+
+November 25th 2026
+
+at 11:29 PM Central that night i wrote that i had the world running on my HP and could interact with it. that was before Esvri.
+
+
+Then that little world you can move around in when you run the ISO in here came up on my laptop for the first time under Esvri's own control.
+
+Same sky, same sun, same ground and there i was sitting at 0,0,0 watching a little number in the top right corner of the screen change to make sure everything was still running.
+
+I can walk around in the one in QEMU.
+
+on the Lenovo i can stand in one spot and look at the ground.
+
+took considerably more work to stand still.
+
+![Esvri on the Lenovo](first-hardware/first-boot.jpg)
+
+[how i got here](Origins.md) · [Lenovo](first-hardware/)

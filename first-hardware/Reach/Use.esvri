@@ -1,0 +1,97 @@
+! |< >| READ
+! [+ +] PLUS
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+! (: :# SIZE
+:MAIN
+pick |< 0264 0008 >|
+hitA |< 0272 0008 >|
+hits |< 0280 0008 >|
+pass |< 0288 0008 >|
+past |< 0296 0008 >|
+site |< 0304 0008 >|
+plan |< 0312 0008 >|
+numb |< 0320 0008 >|
+keyA |< 0016 0008 >|
+keyB |< 0144 0008 >|
+adrA |< 0100 0004 >|
+adrB |< 0228 0004 >|
+typA &{ adrA 3840 }&
+typB &{ adrB 3840 }&
+intA <= typA 1024 =>
+intB <= typB 1024 =>
+pcnt [+ intA intB +]
+uniq <= pcnt 0001 =>
+srcA [* keyA intA *]
+srcB [* keyB intB *]
+pane |{ srcA srcB }|
+want [+ pane 0000 +]
+some <? 0000 want ?>
+call <= site 0006 =>
+form <= plan 0002 =>
+mark <= numb 0001 =>
+kind &{ call form }&
+task &{ kind mark }&
+full <= size 0328 =>
+good <= pass 0001 =>
+once <= hits 0001 =>
+both [+ hitA pick +]
+sums <= both hits =>
+fact &{ good once }&
+fits &{ fact sums }&
+data &{ full fits }&
+give &{ uniq some }&
+reqs &{ give task }&
+open &{ reqs data }&
+rows (: 0002 0000 :)
+step [* rows 0128 *]
+atId [+ step 0016 +]
+atLo [+ step 0032 +]
+atSz [+ step 0040 +]
+refs |< atId 0008 >|
+lows |< atLo 0008 >|
+lens |< atSz 0008 >|
+owns <= rows pick =>
+tied <= refs want =>
+join &{ owns tied }&
+path &{ join open }&
+atWi [+ step 0068 +]
+atHi [+ step 0072 +]
+atFm [+ step 0076 +]
+atPx [+ step 0096 +]
+wide |< atWi 0004 >|
+tall |< atHi 0004 >|
+frmt |< atFm 0004 >|
+ptch |< atPx 0004 >|
+bgrx <= frmt 0001 =>
+xFit <? 0023 wide ?>
+yFit <? 0056 tall ?>
+thin <? ptch wide ?>
+line <= thin 0000 =>
+room &{ xFit yFit }&
+draw &{ bgrx line }&
+geom &{ room draw }&
+mega [* 1024 1024 *]
+giga [* mega 2048 *]
+limt [* giga giga *]
+area [* ptch tall *]
+safe <? area limt ?>
+need [* area 0004 *]
+less <? lens need ?>
+enuf <= less 0000 =>
+byte &{ safe enuf }&
+okay &{ geom byte }&
+take &{ path okay }&
+incs [* ptch 0004 *]
+slot (: rows take :>
+used (: refs take :>
+base (: lows take :>
+span (: lens take :>
+skip (: incs take :>
+many (: used 0000 :#
+back <= many 0001 =>

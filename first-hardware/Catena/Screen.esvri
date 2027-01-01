@@ -1,0 +1,101 @@
+::0004
+# The copy in RAM has tight rows. The display can have padding.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+
+:MAIN
+wide |< 0008 0008 >|
+tall |< 0016 0008 >|
+step |< 0024 0008 >|
+addr |< 0000 0008 >|
+refs |< 0072 0008 >|
+vram |< 0040 0008 >|
+flag |< 0048 0008 >|
+stop |< 0096 0008 >|
+lowB |< 0104 0008 >|
+
+cols <? 0799 wide ?>
+rows <? 0599 tall ?>
+maxX <? wide 1921 ?>
+maxY <? tall 1201 ?>
+fitX &{ cols maxX }&
+fitY &{ rows maxY }&
+okay &{ fitX fitY }&
+show <= flag 0001 =>
+rgba <? 0000 refs ?>
+left <? 0000 addr ?>
+line <? step wide ?>
+full <= line 0000 =>
+form &{ show rgba }&
+zero &{ left full }&
+sane &{ form zero }&
+
+# One page of world state, then the picture. Stay below the ledger.
+area [* wide tall *]
+byte [* area 0004 *]
+fill [+ byte 4095 +]
+room [/ fill 4096 /]
+span [+ room 0001 +]
+take [* span 4096 *]
+base [- stop take -]
+used [* step tall *]
+copy [* used 0004 *]
+last [+ copy 4095 +]
+vpag [/ last 4096 /]
+free [- stop lowB -]
+over <? free take ?>
+past <? vram copy ?>
+fits |{ over past }|
+safe <= fits 0000 =>
+pair &{ okay sane }&
+back &{ pair safe }&
+make [+ 0001 0000 +]
+gate [+ 0006 0000 +]
+next [+ 0017 0000 +]
+
+::0005
+# Translated set 1 make codes. Ignore everything outside this group.
+! |< >| READ
+! [+ +] PLUS
+! [* *] MUL_
+! <= => SAME
+
+:MAIN
+scan |< 0112 0001 >|
+isQn <= scan 0016 =>
+isWn <= scan 0017 =>
+isEn <= scan 0018 =>
+isRn <= scan 0019 =>
+isAn <= scan 0030 =>
+isSn <= scan 0031 =>
+isDn <= scan 0032 =>
+isHn <= scan 0035 =>
+isVn <= scan 0047 =>
+keyQ [* isQn 0113 *]
+keyW [* isWn 0119 *]
+keyE [* isEn 0101 *]
+keyR [* isRn 0114 *]
+keyA [* isAn 0097 *]
+keyS [* isSn 0115 *]
+keyD [* isDn 0100 *]
+keyH [* isHn 0104 *]
+keyV [* isVn 0118 *]
+pair [+ keyQ keyW +]
+roll [+ keyE keyR +]
+side [+ keyA keyS +]
+down [+ keyD keyH +]
+rowA [+ pair roll +]
+rowB [+ side down +]
+both [+ rowA rowB +]
+char [+ both keyV +]
+make [+ 0000 0000 +]
+gate [+ 0006 0000 +]
+back <= size 0128 =>
+
