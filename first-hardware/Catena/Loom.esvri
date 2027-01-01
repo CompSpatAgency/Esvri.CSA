@@ -1,0 +1,369 @@
+::0017
+# Blank world. Eight bytes at the front, next available id at 16.
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <= => SAME
+! (: :) RANG
+
+:MAIN
+back <= size 0000 =>
+take [+ 0000 0000 +]
+land [+ 0344 0148 +]
+room [+ land 0032 +]
+view [+ land 0004 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+
+rows (: 0002 0000 :)
+dest [* rows 0016 *]
+wide [- 0008 less -]
+less [* rows 0004 *]
+give [+ name rows +]
+name [* head tagB *]
+head <= rows 0000 =>
+
+tagB [+ tagA 0069 +]
+tagA [* esws 0256 *]
+esws [+ tagC 0083 +]
+tagC [* wsta 0256 *]
+wsta [+ tagD 0087 +]
+tagD [* staO 0256 *]
+staO [+ tagE 0083 +]
+tagE [* tail 0256 *]
+tail [+ tagF 0084 +]
+tagF [* last 0256 *]
+last [+ tagG 0065 +]
+tagG [* pair 0256 *]
+pair [+ tagH 0048 +]
+tagH [* 0049 0256 *]
+
+::0018
+# Keep the frame. Turn the sequence and key into a 40 byte event.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0040 +]
+next [+ 0019 page +]
+page [* help 0012 *]
+help <= code 0008 =>
+wait [+ 0000 0000 +]
+
+back &{ read keys }&
+read &{ fits text }&
+fits <= size upto =>
+upto [+ full 0012 +]
+text <= scan 0000 =>
+scan |< rawS 0002 >|
+rawS [+ full 0008 +]
+char |< rawC 0002 >|
+rawC [+ rawS 0002 +]
+mask [- 0000 0033 -]
+caps &{ char mask }&
+keys &{ from thru }&
+from <? 0064 caps ?>
+thru <? caps 0091 ?>
+code [- caps 0064 -]
+tick |< full 0008 >|
+
+rows (: 0003 0000 :)
+dest [+ full step +]
+step [* rows 0008 *]
+wide [+ four more +]
+four [+ zero 0004 +]
+zero [* rows 0000 *]
+more [* seqN 0004 *]
+seqN <= rows 0000 =>
+kind <= rows 0001 =>
+kybd <= rows 0002 =>
+both [+ word 0001 +]
+word [* 0256 0256 *]
+give [+ time body +]
+time [* tick seqN *]
+body [+ type keyV +]
+type [* both kind *]
+keyV [* code kybd *]
+
+::0019
+# Drop the event once we have direction, plane and distance.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0012 +]
+next [+ 0020 jump +]
+jump [* spin 0002 *]
+wait [+ 0000 0000 +]
+
+back &{ safe acts }&
+safe &{ form good }&
+form &{ fits face }&
+fits <= size span =>
+span [+ full 0040 +]
+face <? head 0016 ?>
+head |< look 0004 >|
+look [+ land 0008 +]
+good &{ down from }&
+down <= kind 0001 =>
+kind |< evAt 0002 >|
+evAt [+ full 0008 +]
+from &{ keyB flow }&
+keyB <= srcV 0001 =>
+srcV |< srAt 0002 >|
+srAt [+ full 0010 +]
+flow <= flag 0000 =>
+flag |< flAt 0004 >|
+flAt [+ full 0012 +]
+keyV |< kyAt 0004 >|
+kyAt [+ full 0016 +]
+
+acts |{ move spin }|
+move |{ walk lift }|
+walk |{ line side }|
+line |{ fore rear }|
+side |{ left rght }|
+fore <= keyV 0023 =>
+rear <= keyV 0019 =>
+left <= keyV 0001 =>
+rght <= keyV 0004 =>
+lift |{ rise fall }|
+rise <= keyV 0018 =>
+fall <= keyV 0022 =>
+spin |{ ccwK cwKy }|
+ccwK <= keyV 0017 =>
+cwKy <= keyV 0005 =>
+
+# Walking sideways rotates the step. It leaves the heading alone.
+away [* rear 0008 *]
+port [* left 0012 *]
+stbd [* rght 0004 *]
+both [+ port stbd +]
+skew [+ away both +]
+turn [+ head skew +]
+path &{ turn 0015 }&
+flat [* walk path *]
+high [* rise 0004 *]
+deep [* fall 0012 *]
+vert [+ high deep +]
+ccwQ [* ccwK 0015 *]
+roll [+ ccwQ cwKy +]
+axis [+ flat vert +]
+aimV [+ axis roll +]
+step [+ 0250 0000 +]
+
+rows (: 0003 0000 :)
+offs [* rows 0004 *]
+dest [+ full offs +]
+zero [* rows 0000 *]
+wide [+ zero 0004 +]
+aimR <= rows 0000 =>
+upDn <= rows 0001 =>
+dist <= rows 0002 =>
+aimN [* aimR aimV *]
+tilt [* upDn lift *]
+lenN [* dist step *]
+pair [+ aimN tilt +]
+give [+ pair lenN +]
+
+::0020
+# X, Z, Y. A quarter turn separates X from Z.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0024 +]
+next [+ 0021 0000 +]
+wait [+ 0000 0000 +]
+back &{ form safe }&
+form &{ fits face }&
+span [+ full 0012 +]
+fits <= size span =>
+face <? aimV 0016 ?>
+safe &{ mode step }&
+mode <? lift 0002 ?>
+step <? dist word ?>
+aimV |< full 0004 >|
+lift |< upAt 0004 >|
+dist |< lnAt 0004 >|
+upAt [+ full 0004 +]
+lnAt [+ full 0008 +]
+
+rows (: 0003 0000 :)
+zRow <= rows 0001 =>
+isUp <= rows 0002 =>
+used <= isUp lift =>
+offs [* zRow 0012 *]
+turn [+ aimV offs +]
+wrap &{ turn 0015 }&
+wave [* wrap used *]
+
+# Fold the sixteen headings onto the five points of a quarter circle.
+sign <? 0007 wave ?>
+part &{ wave 0007 }&
+flip <? 0004 part ?>
+same <= flip 0000 =>
+rest [- 0008 part -]
+near [* same part *]
+fold [* flip rest *]
+slot [+ near fold +]
+oneQ <= slot 0001 =>
+twoQ <= slot 0002 =>
+triQ <= slot 0003 =>
+allQ <= slot 0004 =>
+sine [* oneQ 0392 *]
+diag [* twoQ 0724 *]
+cose [* triQ 0946 *]
+unit [* allQ 1024 *]
+pair [+ sine diag +]
+last [+ cose unit +]
+gain [+ pair last +]
+
+# 64 puts 1024 at bit 16. Read the whole millimeters two bytes in.
+word [* 0256 0256 *]
+base [* word word *]
+mark [* sign base *]
+prod [* gain dist *]
+frac [* prod 0064 *]
+give [+ mark frac +]
+skip [* rows 0008 *]
+dest [+ full skip +]
+zero [* rows 0000 *]
+wide [+ zero 0008 +]
+
+::0021
+# All three coordinates pass together. Only height has a floor at zero.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+! &{ }! EVRY
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0000 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+back &{ fits sane }&
+fits <= size span =>
+span [+ full 0024 +]
+sane &{ each 0000 }!
+each &{ inBd sigV }&
+sigV <? sign 0002 ?>
+inBd <? here past ?>
+past [+ ends 0001 +]
+
+rows (: 0003 0000 :)
+isUp <= rows 0002 =>
+flat <= isUp 0000 =>
+slot [+ rows isUp +]
+offs [* slot 0004 *]
+dest [+ land offs +]
+zero [* rows 0000 *]
+wide [+ zero 0004 +]
+prev |< dest 0004 >|
+skip [* rows 0008 *]
+base [+ full skip +]
+whol [+ base 0002 +]
+flag [+ base 0004 +]
+dist |< whol 0002 >|
+sign |< flag 0004 >|
+
+part [* 0020 1000 *]
+half [+ part 2491 +]
+bias [* half flat *]
+ends [+ half bias +]
+word [* 0256 0256 *]
+wrap [* word word *]
+mask [- wrap 0001 -]
+orig [+ prev bias +]
+here &{ orig mask }&
+
+plus <= sign 0000 =>
+away [* sign dist *]
+near [* plus dist *]
+from [+ here near +]
+less <? from away ?>
+open <= less 0000 =>
+diff [- from away -]
+lowV [* diff open *]
+over <? ends lowV ?>
+free <= over 0000 =>
+hold [* over ends *]
+pass [* free lowV *]
+stop [+ hold pass +]
+move [- stop bias -]
+give &{ move mask }&
+
+::0022
+# A turn changes one byte.
+! |< >| READ
+! [+ +] PLUS
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0000 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+back &{ form spin }&
+span [+ full 0012 +]
+form &{ fits face }&
+fits <= size span =>
+face <? head 0016 ?>
+spin |{ ccwK cwKy }|
+ccwK <= roll 0015 =>
+cwKy <= roll 0001 =>
+dest [+ land 0008 +]
+wide [+ 0001 0000 +]
+head |< dest 0004 >|
+roll |< full 0004 >|
+turn [+ head roll +]
+give &{ turn 0015 }&

@@ -1,0 +1,1327 @@
+::0001
+! |< >| READ
+! [+ +] PLUS
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+back &{ fits safe }&
+fits &{ full fewr }&
+safe &{ rows step }&
+step <? 0039 wide ?>
+rows <? 0000 many ?>
+fewr <? many 0257 ?>
+full <= read span =>
+span [* many wide *]
+read |< 0008 0008 >|
+wide |< 0024 0008 >|
+many |< 0048 0008 >|
+next [+ 0002 0000 +]
+
+::0002
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+! (: :> KEEP
+! >{ }> HIGH
+
+:MAIN
+wide |< 0000 0008 >|
+many |< 0008 0008 >|
+rows (: many 0000 :)
+offs [* rows wide *]
+desc [+ offs 0016 +]
+atLo [+ desc 0008 +]
+atPg [+ desc 0024 +]
+atFl [+ desc 0032 +]
+kind |< desc 0004 >|
+addr |< atLo 0008 >|
+page |< atPg 0008 >|
+flag |< atFl 0008 >|
+
+free <= kind 0007 =>
+bits &{ flag 0008 }&
+fast <= bits 0008 =>
+high &{ flag topB }&
+keep <= high 0000 =>
+twoG [* 2048 mega *]
+topB [* twoG four *]
+four [* twoG 0002 *]
+mega [* 1024 1024 *]
+area &{ free fast }&
+real &{ area keep }&
+lowr <? addr mega ?>
+safe <= lowr 0000 =>
+limt [* 4078 mega *]
+byte [* page 4096 *]
+ends [+ addr byte +]
+over <? limt ends ?>
+land <= over 0000 =>
+room <? need page ?>
+need [- span 0001 -]
+fitA &{ safe land }&
+fitB &{ real room }&
+okay &{ fitA fitB }&
+
+list (: page okay :>
+most >{ list 0000 }>
+same <= most page =>
+pick &{ same okay }&
+tops (: ends pick :>
+ceil >{ tops 0000 }>
+take [* span 4096 *]
+base [- ceil take -]
+back <? 0000 most ?>
+span [+ 0016 0001 +]
+lenB [* most 4096 *]
+lowB [- ceil lenB -]
+rate [* 1000 1000 *]
+next [+ 0003 0000 +]
+
+::0003
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! [% %] REM_
+
+:MAIN
+tick |< 0000 0008 >|
+char |< 0008 0008 >|
+used |< 0016 0008 >|
+idle |< 0024 0008 >|
+room |< 0032 0008 >|
+base |< 0040 0008 >|
+down |< 0048 0008 >|
+step |< 0056 0008 >|
+none <= hand 0000 =>
+plus <= char 0043 =>
+less <= char 0045 =>
+askV <= char 0063 =>
+mask [- 0000 0033 -]
+caps &{ char mask }&
+togl <= caps 0080 =>
+same <= togl idle =>
+hold [- 0001 same -]
+
+free <= hold 0000 =>
+auto &{ none free }&
+part [% tick 0032 %]
+turn <= part 0000 =>
+open &{ auto turn }&
+full <= used room =>
+zero <= used 0000 =>
+more <? used room ?>
+some <? 0000 used ?>
+stay &{ down some }&
+mode |{ full stay }|
+rise [- 0001 mode -]
+want &{ open rise }&
+drop &{ open mode }&
+take |{ want plus }|
+give |{ drop less }|
+gain &{ take more }&
+loss &{ give some }&
+grow [+ used gain +]
+live [- grow loss -]
+span [* live 4096 *]
+prev [* used 4096 *]
+from [+ base prev +]
+into [+ base span +]
+next [+ 0003 0000 +]
+
+both |{ plus less }|
+read |{ askV togl }|
+hand |{ read both }|
+emit |{ open hand }|
+mark [+ step emit +]
+back <= over 0000 =>
+over <? room live ?>
+
+scan |< 4088 0001 >|
+frst <= tick 0001 =>
+late <? 0001 tick ?>
+keyD <? 0000 scan ?>
+hitK &{ late keyD }&
+init [* frst 0004 *]
+send [* hitK 0005 *]
+work [+ init send +]
+
+::0004
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+
+:MAIN
+wide |< 0008 0008 >|
+tall |< 0016 0008 >|
+step |< 0024 0008 >|
+addr |< 0000 0008 >|
+refs |< 0072 0008 >|
+vram |< 0040 0008 >|
+flag |< 0048 0008 >|
+stop |< 0096 0008 >|
+lowB |< 0104 0008 >|
+
+cols <? 0799 wide ?>
+rows <? 0599 tall ?>
+maxX <? wide 1921 ?>
+maxY <? tall 1201 ?>
+fitX &{ cols maxX }&
+fitY &{ rows maxY }&
+okay &{ fitX fitY }&
+show <= flag 0001 =>
+rgba <? 0000 refs ?>
+left <? 0000 addr ?>
+line <? step wide ?>
+full <= line 0000 =>
+form &{ show rgba }&
+zero &{ left full }&
+sane &{ form zero }&
+
+area [* wide tall *]
+byte [* area 0004 *]
+fill [+ byte 4095 +]
+room [/ fill 4096 /]
+span [+ room 0001 +]
+take [* span 4096 *]
+base [- stop take -]
+used [* step tall *]
+copy [* used 0004 *]
+last [+ copy 4095 +]
+vpag [/ last 4096 /]
+free [- stop lowB -]
+over <? free take ?>
+past <? vram copy ?>
+fits |{ over past }|
+safe <= fits 0000 =>
+pair &{ okay sane }&
+back &{ pair safe }&
+make [+ 0001 0000 +]
+gate [+ 0006 0000 +]
+next [+ 0017 0000 +]
+
+::0005
+! |< >| READ
+! [+ +] PLUS
+! [* *] MUL_
+! <= => SAME
+
+:MAIN
+scan |< 0112 0001 >|
+isQn <= scan 0016 =>
+isWn <= scan 0017 =>
+isEn <= scan 0018 =>
+isRn <= scan 0019 =>
+isAn <= scan 0030 =>
+isSn <= scan 0031 =>
+isDn <= scan 0032 =>
+isHn <= scan 0035 =>
+isVn <= scan 0047 =>
+keyQ [* isQn 0113 *]
+keyW [* isWn 0119 *]
+keyE [* isEn 0101 *]
+keyR [* isRn 0114 *]
+keyA [* isAn 0097 *]
+keyS [* isSn 0115 *]
+keyD [* isDn 0100 *]
+keyH [* isHn 0104 *]
+keyV [* isVn 0118 *]
+pair [+ keyQ keyW +]
+roll [+ keyE keyR +]
+side [+ keyA keyS +]
+down [+ keyD keyH +]
+rowA [+ pair roll +]
+rowB [+ side down +]
+both [+ rowA rowB +]
+char [+ both keyV +]
+make [+ 0000 0000 +]
+gate [+ 0006 0000 +]
+back <= size 0128 =>
+
+::0006
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+! &{ }! EVRY
+
+:MAIN
+wide |< 0000 0008 >|
+tall |< 0008 0008 >|
+tick |< 0016 0008 >|
+work |< 0024 0008 >|
+sent |< 0032 0008 >|
+char |< 0040 0008 >|
+idle <= sent 0000 =>
+wake <= work 0004 =>
+hear <= work 0005 =>
+live <? 0000 sent ?>
+keyD <? 0000 char ?>
+then &{ keyD live }&
+once &{ idle wake }&
+more &{ then hear }&
+turn |{ once more }|
+time <? 0000 tick ?>
+open &{ turn time }&
+
+slot (: 0032 0000 :)
+look [+ slot 0208 +]
+have |< look 0001 >|
+part <? slot 0017 ?>
+seed <= slot 0017 =>
+keep <= slot 0018 =>
+tail <? 0018 slot ?>
+help <= slot 0031 =>
+isHn <= char 0104 =>
+also <= help isHn =>
+uses &{ tail also }&
+move &{ uses more }&
+init &{ seed once }&
+view |{ part keep }|
+pick |{ init move }|
+side |{ pick view }|
+pass &{ have side }&
+lend (: slot pass :>
+
+
+rows (: 0006 0000 :)
+step [* rows 0024 *]
+type [+ step 0064 +]
+addr [+ step 0072 +]
+many [+ step 0080 +]
+role |< type 0008 >|
+base |< addr 0008 >|
+room |< many 0008 >|
+text <= role 0001 =>
+book <= role 0002 =>
+data <= text 0000 =>
+able &{ data open }&
+safe <= book 0000 =>
+draw <= role 0006 =>
+rest <= draw 0000 =>
+area [* wide tall *]
+plus [+ area 1023 +]
+need [/ plus 1024 /]
+full <= room need =>
+fits &{ full draw }&
+okay |{ rest fits }|
+each &{ okay 0000 }!
+back &{ each open }&
+
+page [* rest room *]
+copy [* draw need *]
+span [+ page copy +]
+fill &{ draw open }&
+edit |{ rest fill }|
+both &{ able safe }&
+save &{ both edit }&
+user [* open 0004 *]
+read |{ user 0001 }|
+give [* save 0002 *]
+bits |{ read give }|
+mega [* 1024 1024 *]
+twoG [* 2048 mega *]
+four [* 0002 twoG *]
+high [* four twoG *]
+stop [* high data *]
+mask |{ bits stop }|
+wait [* open 0256 *]
+next [+ 0010 0000 +]
+
+::0010
+! |< >| READ
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+code |< 0000 0008 >|
+trap |< 0008 0008 >|
+priv |< 0016 0008 >|
+took |< 0024 0008 >|
+wait |< 0032 0008 >|
+left |< 0040 0008 >|
+from |< 0048 0008 >|
+into |< 0056 0008 >|
+done <= code 0001 =>
+door <= trap 0128 =>
+user <= priv 0003 =>
+time <? took wait ?>
+gone <= left 0000 =>
+same <= from into =>
+sent &{ done door }&
+free &{ user gone }&
+when &{ same time }&
+held &{ free when }&
+show &{ sent held }&
+back <= size 0064 =>
+
+::0017
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <= => SAME
+! (: :) RANG
+
+:MAIN
+back <= size 0000 =>
+take [+ 0000 0000 +]
+land [+ 0344 0148 +]
+room [+ land 0032 +]
+view [+ land 0004 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+
+rows (: 0002 0000 :)
+dest [* rows 0016 *]
+wide [- 0008 less -]
+less [* rows 0004 *]
+give [+ name rows +]
+name [* head tagB *]
+head <= rows 0000 =>
+
+tagB [+ tagA 0069 +]
+tagA [* esws 0256 *]
+esws [+ tagC 0083 +]
+tagC [* wsta 0256 *]
+wsta [+ tagD 0087 +]
+tagD [* staO 0256 *]
+staO [+ tagE 0083 +]
+tagE [* tail 0256 *]
+tail [+ tagF 0084 +]
+tagF [* last 0256 *]
+last [+ tagG 0065 +]
+tagG [* pair 0256 *]
+pair [+ tagH 0048 +]
+tagH [* 0049 0256 *]
+
+::0018
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0040 +]
+next [+ 0019 page +]
+page [* help 0012 *]
+help <= code 0008 =>
+wait [+ 0000 0000 +]
+
+back &{ read keys }&
+read &{ fits text }&
+fits <= size upto =>
+upto [+ full 0012 +]
+text <= scan 0000 =>
+scan |< rawS 0002 >|
+rawS [+ full 0008 +]
+char |< rawC 0002 >|
+rawC [+ rawS 0002 +]
+mask [- 0000 0033 -]
+caps &{ char mask }&
+keys &{ from thru }&
+from <? 0064 caps ?>
+thru <? caps 0091 ?>
+code [- caps 0064 -]
+tick |< full 0008 >|
+
+rows (: 0003 0000 :)
+dest [+ full step +]
+step [* rows 0008 *]
+wide [+ four more +]
+four [+ zero 0004 +]
+zero [* rows 0000 *]
+more [* seqN 0004 *]
+seqN <= rows 0000 =>
+kind <= rows 0001 =>
+kybd <= rows 0002 =>
+both [+ word 0001 +]
+word [* 0256 0256 *]
+give [+ time body +]
+time [* tick seqN *]
+body [+ type keyV +]
+type [* both kind *]
+keyV [* code kybd *]
+
+::0019
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0012 +]
+next [+ 0020 jump +]
+jump [* spin 0002 *]
+wait [+ 0000 0000 +]
+
+back &{ safe acts }&
+safe &{ form good }&
+form &{ fits face }&
+fits <= size span =>
+span [+ full 0040 +]
+face <? head 0016 ?>
+head |< look 0004 >|
+look [+ land 0008 +]
+good &{ down from }&
+down <= kind 0001 =>
+kind |< evAt 0002 >|
+evAt [+ full 0008 +]
+from &{ keyB flow }&
+keyB <= srcV 0001 =>
+srcV |< srAt 0002 >|
+srAt [+ full 0010 +]
+flow <= flag 0000 =>
+flag |< flAt 0004 >|
+flAt [+ full 0012 +]
+keyV |< kyAt 0004 >|
+kyAt [+ full 0016 +]
+
+acts |{ move spin }|
+move |{ walk lift }|
+walk |{ line side }|
+line |{ fore rear }|
+side |{ left rght }|
+fore <= keyV 0023 =>
+rear <= keyV 0019 =>
+left <= keyV 0001 =>
+rght <= keyV 0004 =>
+lift |{ rise fall }|
+rise <= keyV 0018 =>
+fall <= keyV 0022 =>
+spin |{ ccwK cwKy }|
+ccwK <= keyV 0017 =>
+cwKy <= keyV 0005 =>
+
+away [* rear 0008 *]
+port [* left 0012 *]
+stbd [* rght 0004 *]
+both [+ port stbd +]
+skew [+ away both +]
+turn [+ head skew +]
+path &{ turn 0015 }&
+flat [* walk path *]
+high [* rise 0004 *]
+deep [* fall 0012 *]
+vert [+ high deep +]
+ccwQ [* ccwK 0015 *]
+roll [+ ccwQ cwKy +]
+axis [+ flat vert +]
+aimV [+ axis roll +]
+step [+ 0250 0000 +]
+
+rows (: 0003 0000 :)
+offs [* rows 0004 *]
+dest [+ full offs +]
+zero [* rows 0000 *]
+wide [+ zero 0004 +]
+aimR <= rows 0000 =>
+upDn <= rows 0001 =>
+dist <= rows 0002 =>
+aimN [* aimR aimV *]
+tilt [* upDn lift *]
+lenN [* dist step *]
+pair [+ aimN tilt +]
+give [+ pair lenN +]
+
+::0020
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0024 +]
+next [+ 0021 0000 +]
+wait [+ 0000 0000 +]
+back &{ form safe }&
+form &{ fits face }&
+span [+ full 0012 +]
+fits <= size span =>
+face <? aimV 0016 ?>
+safe &{ mode step }&
+mode <? lift 0002 ?>
+step <? dist word ?>
+aimV |< full 0004 >|
+lift |< upAt 0004 >|
+dist |< lnAt 0004 >|
+upAt [+ full 0004 +]
+lnAt [+ full 0008 +]
+
+rows (: 0003 0000 :)
+zRow <= rows 0001 =>
+isUp <= rows 0002 =>
+used <= isUp lift =>
+offs [* zRow 0012 *]
+turn [+ aimV offs +]
+wrap &{ turn 0015 }&
+wave [* wrap used *]
+
+sign <? 0007 wave ?>
+part &{ wave 0007 }&
+flip <? 0004 part ?>
+same <= flip 0000 =>
+rest [- 0008 part -]
+near [* same part *]
+fold [* flip rest *]
+slot [+ near fold +]
+oneQ <= slot 0001 =>
+twoQ <= slot 0002 =>
+triQ <= slot 0003 =>
+allQ <= slot 0004 =>
+sine [* oneQ 0392 *]
+diag [* twoQ 0724 *]
+cose [* triQ 0946 *]
+unit [* allQ 1024 *]
+pair [+ sine diag +]
+last [+ cose unit +]
+gain [+ pair last +]
+
+word [* 0256 0256 *]
+base [* word word *]
+mark [* sign base *]
+prod [* gain dist *]
+frac [* prod 0064 *]
+give [+ mark frac +]
+skip [* rows 0008 *]
+dest [+ full skip +]
+zero [* rows 0000 *]
+wide [+ zero 0008 +]
+
+::0021
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+! &{ }! EVRY
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0000 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+back &{ fits sane }&
+fits <= size span =>
+span [+ full 0024 +]
+sane &{ each 0000 }!
+each &{ inBd sigV }&
+sigV <? sign 0002 ?>
+inBd <? here past ?>
+past [+ ends 0001 +]
+
+rows (: 0003 0000 :)
+isUp <= rows 0002 =>
+flat <= isUp 0000 =>
+slot [+ rows isUp +]
+offs [* slot 0004 *]
+dest [+ land offs +]
+zero [* rows 0000 *]
+wide [+ zero 0004 +]
+prev |< dest 0004 >|
+skip [* rows 0008 *]
+base [+ full skip +]
+whol [+ base 0002 +]
+flag [+ base 0004 +]
+dist |< whol 0002 >|
+sign |< flag 0004 >|
+
+part [* 0020 1000 *]
+half [+ part 2491 +]
+bias [* half flat *]
+ends [+ half bias +]
+word [* 0256 0256 *]
+wrap [* word word *]
+mask [- wrap 0001 -]
+orig [+ prev bias +]
+here &{ orig mask }&
+
+plus <= sign 0000 =>
+away [* sign dist *]
+near [* plus dist *]
+from [+ here near +]
+less <? from away ?>
+open <= less 0000 =>
+diff [- from away -]
+lowV [* diff open *]
+over <? ends lowV ?>
+free <= over 0000 =>
+hold [* over ends *]
+pass [* free lowV *]
+stop [+ hold pass +]
+move [- stop bias -]
+give &{ move mask }&
+
+::0022
+! |< >| READ
+! [+ +] PLUS
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+
+:MAIN
+land [+ 0344 0148 +]
+full [+ land 0032 +]
+view [+ land 0004 +]
+take [+ full 0000 +]
+room [+ full 0000 +]
+next [+ 0018 0000 +]
+wait [+ 0001 0000 +]
+draw [+ 0007 0000 +]
+back &{ form spin }&
+span [+ full 0012 +]
+form &{ fits face }&
+fits <= size span =>
+face <? head 0016 ?>
+spin |{ ccwK cwKy }|
+ccwK <= roll 0015 =>
+cwKy <= roll 0001 =>
+dest [+ land 0008 +]
+wide [+ 0001 0000 +]
+head |< dest 0004 >|
+roll |< full 0004 >|
+turn [+ head roll +]
+give &{ turn 0015 }&
+::0007
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+kind [+ 0000 0000 +]
+next [+ 0008 0000 +]
+iter [+ 0000 0000 +]
+back <? head 0016 ?>
+head |< 0500 0001 >|
+wide |< 0524 0004 >|
+tall |< 0528 0004 >|
+upAt |< 0504 0004 >|
+rawX |< 0492 0004 >|
+rawZ |< 0496 0004 >|
+
+part &{ head 0007 }&
+flip <? 0004 part ?>
+same <= flip 0000 =>
+rest [- 0008 part -]
+near [* same part *]
+fold [* flip rest *]
+sPos [+ near fold +]
+cPos [- 0004 sPos -]
+sOne <= sPos 0001 =>
+sTwo <= sPos 0002 =>
+sTri <= sPos 0003 =>
+sAll <= sPos 0004 =>
+cOne <= cPos 0001 =>
+cTwo <= cPos 0002 =>
+cTri <= cPos 0003 =>
+cAll <= cPos 0004 =>
+sinA [* sOne 0392 *]
+sinB [* sTwo 0724 *]
+sinC [* sTri 0946 *]
+sinD [* sAll 1024 *]
+cosA [* cOne 0392 *]
+cosB [* cTwo 0724 *]
+cosC [* cTri 0946 *]
+cosD [* cAll 1024 *]
+sinE [+ sinA sinB +]
+sinF [+ sinC sinD +]
+cosE [+ cosA cosB +]
+cosF [+ cosC cosD +]
+sinG [+ sinE sinF +]
+cosG [+ cosE cosF +]
+side [+ head 0004 +]
+turn &{ side 0015 }&
+sNeg <? 0007 head ?>
+cNeg <? 0007 turn ?>
+sDbl [* sNeg 0002 *]
+cDbl [* cNeg 0002 *]
+sDir [- 0001 sDbl -]
+cDir [- 0001 cDbl -]
+
+setA [* sinG sDir *]
+setB [* cosG cDir *]
+setC [/ wide 0002 /]
+line [* tall 0044 *]
+setD [/ line 0100 /]
+lens [* tall 0004 *]
+setE [/ lens 0005 /]
+setF [+ upAt 1650 +]
+word [* 0256 0256 *]
+wrap [* word word *]
+half [/ wrap 0002 /]
+xLow <? rawX half ?>
+zLow <? rawZ half ?>
+xNeg [- 0001 xLow -]
+zNeg [- 0001 zLow -]
+xAdj [* xNeg wrap *]
+zAdj [* zNeg wrap *]
+setG [- rawX xAdj -]
+setH [- rawZ zAdj -]
+show |< 0536 0004 >|
+keyV |< 0540 0002 >|
+mask [- 0000 0033 -]
+caps &{ keyV mask }&
+togl <= caps 0072 =>
+setI <= show togl =>
+
+::0031
+! [+ +] PLUS
+! |< >| READ
+! <= => SAME
+
+:MAIN
+back <= size 0564 =>
+take [+ 0524 0000 +]
+room [+ 0524 0000 +]
+dest [+ 0500 0000 +]
+wide [+ 0001 0000 +]
+give |< dest 0001 >|
+view [+ 0496 0000 +]
+draw [+ 0007 0000 +]
+wait [+ 0001 0000 +]
+next [+ 0018 0000 +]
+::0008
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! (: :) RANG
+
+:MAIN
+wide |< 0524 0004 >|
+high |< 0528 0004 >|
+base |< 0532 0004 >|
+line |< 0568 0008 >|
+part [* line 0057 *]
+seam [/ part 0100 /]
+blue <? base seam ?>
+airB <? base line ?>
+haze [- airB blue -]
+land [- 0001 airB -]
+
+topH [* haze seam *]
+topG [* land line *]
+from [+ topH topG +]
+endB [* blue seam *]
+endH [* haze line *]
+endG [* land high *]
+skyE [+ endB endH +]
+stop [+ skyE endG +]
+span [- stop from -]
+good <? 0000 span ?>
+zero <= span 0000 =>
+full [+ span zero +]
+
+left [- stop base -]
+more <? 0256 left ?>
+drop [- left 0256 -]
+trim [* more drop *]
+take [- left trim -]
+upto [+ base take +]
+last <= upto high =>
+rest [- 0001 last -]
+iter [* rest upto *]
+next [+ 0008 last +]
+kind [+ 0001 0000 +]
+back [* good live *]
+live <? base high ?>
+
+rows (: take 0000 :)
+xOne [* rows 0000 *]
+xTwo [+ xOne wide +]
+yOne [+ base rows +]
+yTwo [+ yOne 0001 +]
+rise [- yOne from -]
+step [* rise 0255 *]
+fade [/ step full /]
+stay [- 0255 fade -]
+
+peak [* blue stay *]
+skyA [* blue fade *]
+skyB [* haze stay *]
+pale [+ skyA skyB +]
+mist [* haze fade *]
+afar [* land stay *]
+near [* land fade *]
+
+redA [* peak 0078 *]
+redB [* pale 0162 *]
+redC [* mist 0242 *]
+redD [* afar 0171 *]
+redE [* near 0118 *]
+redF [+ redA redB +]
+redG [+ redF redC +]
+redH [+ redD redE +]
+redI [+ redG redH +]
+redJ [+ redI 0127 +]
+redV [/ redJ 0255 /]
+
+grnA [* peak 0144 *]
+grnB [* pale 0204 *]
+grnC [* mist 0218 *]
+grnD [* afar 0191 *]
+grnE [* near 0157 *]
+grnF [+ grnA grnB +]
+grnG [+ grnF grnC +]
+grnH [+ grnD grnE +]
+grnI [+ grnG grnH +]
+grnJ [+ grnI 0127 +]
+grnV [/ grnJ 0255 /]
+
+bluA [* peak 0184 *]
+bluB [* pale 0216 *]
+bluC [* mist 0173 *]
+bluD [* afar 0169 *]
+bluE [* near 0144 *]
+bluF [+ bluA bluB +]
+bluG [+ bluF bluC +]
+bluH [+ bluD bluE +]
+bluI [+ bluG bluH +]
+bluJ [+ bluI 0127 +]
+bluV [/ bluJ 0255 /]
+
+byte [* redV 0256 *]
+pair [+ byte grnV +]
+pack [* pair 0256 *]
+tint [+ pack bluV +]
+
+::0009
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <~ ~> SLT_
+! <= => SAME
+! (: :) RANG
+! (| |) ROOT
+
+:MAIN
+wide |< 0524 0004 >|
+high |< 0528 0004 >|
+ring |< 0532 0004 >|
+sine |< 0544 0008 >|
+cose |< 0552 0008 >|
+midX |< 0560 0008 >|
+line |< 0568 0008 >|
+lens |< 0576 0008 >|
+
+east [* 0392 cose *]
+west [* 0946 sine *]
+side [- east west -]
+sunA [* 0392 sine *]
+sunB [* 0946 cose *]
+away [+ sunA sunB +]
+live <~ 0000 away ~>
+zero <= away 0000 =>
+safe [+ away zero +]
+dist [* side lens *]
+turn [/ dist safe /]
+sunX [+ midX turn +]
+lift [/ high 0008 /]
+sunY [- line lift -]
+
+disc [/ high 0045 /]
+span [- 0008 ring -]
+diam [* disc span *]
+half [/ diam 0002 /]
+loXx [- sunX half -]
+hiXx [+ sunX half +]
+left <~ loXx wide ~>
+rght <~ negO hiXx ~>
+negO [- 0000 0001 -]
+seen [* left rght *]
+show [* live seen *]
+more <? ring 0006 ?>
+draw [* more show *]
+jump [* draw 0002 *]
+next [- 0011 jump -]
+plus [+ ring 0001 +]
+iter [* draw plus *]
+kind [+ 0001 0000 +]
+back <? ring 0007 ?>
+
+both [* half 0002 *]
+many [* both show *]
+rows [+ many 0001 +]
+offs (: rows 0000 :)
+rise [- offs half -]
+rad2 [* half half *]
+dySq [* rise rise *]
+chrd [- rad2 dySq -]
+rech (| chrd 0000 |)
+xMin [- sunX rech -]
+xMax [+ sunX rech +]
+xEnd [+ xMax 0001 +]
+xOne [* show xMin *]
+xTwo [* show xEnd *]
+yOne [+ sunY rise +]
+yTwo [+ yOne 0001 +]
+
+rimA <= ring 0000 =>
+rimB <= ring 0001 =>
+rimC <= ring 0002 =>
+rimD <= ring 0003 =>
+rimE <= ring 0004 =>
+rimF <= ring 0005 =>
+rimG <= ring 0006 =>
+sunC [* rimA 0004 *]
+sunD [* rimB 0008 *]
+sunE [* rimC 0014 *]
+sunF [* rimD 0022 *]
+sunG [* rimE 0033 *]
+sunH [* rimF 0049 *]
+sunI [* rimG 0255 *]
+mixA [+ sunC sunD +]
+mixB [+ sunE sunF +]
+mixC [+ sunG sunH +]
+mixD [+ mixA mixB +]
+mixE [+ mixC sunI +]
+glow [+ mixD mixE +]
+shad [- 0255 glow -]
+
+part [* line 0057 *]
+seam [/ part 0100 /]
+blue <? yOne seam ?>
+haze [- 0001 blue -]
+topH [* haze seam *]
+endB [* blue seam *]
+endH [* haze line *]
+stop [+ endB endH +]
+full [- stop topH -]
+skip <= full 0000 =>
+norm [+ full skip +]
+base [- yOne topH -]
+step [* base 0255 *]
+fade [/ step norm /]
+stay [- 0255 fade -]
+peak [* blue stay *]
+skyA [* blue fade *]
+skyB [* haze stay *]
+pale [+ skyA skyB +]
+mist [* haze fade *]
+
+redA [* peak 0078 *]
+redB [* pale 0162 *]
+redC [* mist 0242 *]
+redD [+ redA redB +]
+redE [+ redD redC +]
+redF [+ redE 0127 +]
+redG [/ redF 0255 /]
+redH [* redG shad *]
+redI [* glow 0255 *]
+redJ [+ redH redI +]
+redK [+ redJ 0127 +]
+redV [/ redK 0255 /]
+
+grnA [* peak 0144 *]
+grnB [* pale 0204 *]
+grnC [* mist 0218 *]
+grnD [+ grnA grnB +]
+grnE [+ grnD grnC +]
+grnF [+ grnE 0127 +]
+grnG [/ grnF 0255 /]
+grnH [* grnG shad *]
+grnI [* glow 0247 *]
+grnJ [+ grnH grnI +]
+grnK [+ grnJ 0127 +]
+grnV [/ grnK 0255 /]
+
+bluA [* peak 0184 *]
+bluB [* pale 0216 *]
+bluC [* mist 0173 *]
+bluD [+ bluA bluB +]
+bluE [+ bluD bluC +]
+bluF [+ bluE 0127 +]
+bluG [/ bluF 0255 /]
+bluH [* bluG shad *]
+bluI [* glow 0211 *]
+bluJ [+ bluH bluI +]
+bluK [+ bluJ 0127 +]
+bluV [/ bluK 0255 /]
+
+byte [* redV 0256 *]
+pair [+ byte grnV +]
+pack [* pair 0256 *]
+tint [+ pack bluV +]
+::0011
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! [% %] REM_
+! <~ ~> SLT_
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+
+:MAIN
+kind [+ 0002 0000 +]
+next [+ 0012 0000 +]
+iter [+ 0000 0000 +]
+back <~ 0000 lens ~>
+sine |< 0544 0008 >|
+cose |< 0552 0008 >|
+midX |< 0560 0008 >|
+line |< 0568 0008 >|
+lens |< 0576 0008 >|
+high |< 0584 0008 >|
+camX |< 0592 0008 >|
+camZ |< 0600 0008 >|
+
+base [* 0022 1000 *]
+edge [+ base 0491 +]
+lowV [- 0000 edge -]
+rows (: 0094 0000 :)
+vert &{ rows 0001 }&
+horz [- 0001 vert -]
+pair [/ rows 0002 /]
+last <~ 0044 pair ~>
+grid [- 0001 last -]
+mark [- pair 0022 -]
+step [* mark 1000 *]
+metr [* grid step *]
+wall <= pair 0045 =>
+gate <= pair 0046 =>
+sign [- gate wall -]
+ends [* sign edge *]
+atMM [+ metr ends +]
+left [- lowV atMM -]
+rght [- edge atMM -]
+relX [- atMM camX -]
+relZ [- atMM camZ -]
+xaOf [* left horz *]
+zaOf [* left vert *]
+xbOf [* rght horz *]
+zbOf [* rght vert *]
+xAmm [+ relX xaOf +]
+zAmm [+ relZ zaOf +]
+xBmm [+ relX xbOf +]
+zBmm [+ relZ zbOf +]
+
+xaCs [* xAmm cose *]
+xaSn [* xAmm sine *]
+zaCs [* zAmm cose *]
+zaSn [* zAmm sine *]
+xbCs [* xBmm cose *]
+xbSn [* xBmm sine *]
+zbCs [* zBmm cose *]
+zbSn [* zBmm sine *]
+aLat [+ xaCs zaSn +]
+aDep [- xaSn zaCs -]
+bLat [+ xbCs zbSn +]
+bDep [- xbSn zbCs -]
+aSid [/ aLat 1024 /]
+aDst [/ aDep 1024 /]
+bSid [/ bLat 1024 /]
+bDst [/ bDep 1024 /]
+
+remV [% mark 0005 %]
+full <= remV 0000 =>
+bold [* full grid *]
+dark [+ bold last +]
+pale [- 0001 dark -]
+farM [* dark 0054 *]
+metM [+ farM 0016 +]
+farV [* metM 1000 *]
+near [+ 0450 0000 +]
+cutA <~ aDst near ~>
+cutB <~ bDst near ~>
+endA <~ farV aDst ~>
+endB <~ farV bDst ~>
+hide &{ cutA cutB }&
+gone &{ endA endB }&
+skip |{ hide gone }|
+show <= skip 0000 =>
+
+delX [- bSid aSid -]
+delZ [- bDst aDst -]
+para <= delZ 0000 =>
+safe [+ delZ para +]
+disA [- near aDst -]
+disB [- near bDst -]
+addA [* disA cutA *]
+addB [* disB cutB *]
+lenA [* addA delX *]
+lenB [* addB delX *]
+offA [/ lenA safe /]
+offB [/ lenB safe /]
+newA [+ aSid offA +]
+newB [+ bSid offB +]
+depA [+ aDst addA +]
+depB [+ bDst addB +]
+
+dxAB [- newB newA -]
+dzAB [- depB depA -]
+flat <= dzAB 0000 =>
+span [+ dzAB flat +]
+gapA [- farV depA -]
+gapB [- farV depB -]
+subA [* gapA endA *]
+subB [* gapB endB *]
+mulA [* subA dxAB *]
+mulB [* subB dxAB *]
+adjA [/ mulA span /]
+adjB [/ mulB span /]
+latA [+ newA adjA +]
+latB [+ newB adjB +]
+dstA [+ depA subA +]
+dstB [+ depB subB +]
+magA [* latA lens *]
+magB [* latB lens *]
+rise [* high lens *]
+sidA [/ magA dstA /]
+sidB [/ magB dstB /]
+lowA [/ rise dstA /]
+lowB [/ rise dstB /]
+pixA [+ midX sidA +]
+pixB [+ midX sidB +]
+rowA [+ line lowA +]
+rowB [+ line lowB +]
+
+redA [* pale 0114 *]
+redB [* bold 0101 *]
+redC [* last 0078 *]
+grnA [* pale 0151 *]
+grnB [* bold 0140 *]
+grnC [* last 0118 *]
+bluA [* pale 0138 *]
+bluB [* bold 0127 *]
+bluC [* last 0107 *]
+redD [+ redA redB +]
+grnD [+ grnA grnB +]
+bluD [+ bluA bluB +]
+redV [+ redC redD +]
+grnV [+ grnC grnD +]
+bluV [+ bluC bluD +]
+hiBy [* redV 0256 *]
+rgBy [+ hiBy grnV +]
+midB [* rgBy 0256 *]
+inkV [+ midB bluV +]
+
+xOne (: pixA show :>
+xTwo (: pixB show :>
+yOne (: rowA show :>
+yTwo (: rowB show :>
+tint (: inkV show :>
+
+::0012
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+kind [+ 0002 0000 +]
+next [+ 0000 0000 +]
+iter [+ 0000 0000 +]
+back <? 0000 tall ?>
+midX |< 0560 0008 >|
+tall |< 0528 0004 >|
+base [* tall 0052 *]
+midY [/ base 0100 /]
+rows (: 0005 0000 :)
+mark <? rows 0004 ?>
+dots <= rows 0004 =>
+vert &{ rows 0001 }&
+horz [- 0001 vert -]
+flip &{ rows 0002 }&
+sign [- flip 0001 -]
+side [* mark sign *]
+step [* side 0003 *]
+stop [* side 0008 *]
+offX [* step horz *]
+offY [* step vert *]
+endX [* stop horz *]
+endY [* stop vert *]
+xOne [+ midX offX +]
+xTwo [+ midX endX +]
+yOne [+ midY offY +]
+yTwo [+ midY endY +]
+redA [* 0051 0256 *]
+grnA [+ redA 0080 +]
+bluA [* grnA 0256 *]
+dark [+ bluA 0077 +]
+redB [* 0176 0256 *]
+grnB [+ redB 0231 +]
+bluB [* grnB 0256 *]
+lite [+ bluB 0211 +]
+line [* mark dark *]
+spot [* dots lite *]
+tint [+ line spot +]

@@ -1,0 +1,18 @@
+! |< >| READ
+! [+ +] PLUS
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+! &{ }! EVRY
+
+:MAIN
+back &{ each tied }&
+each &{ same 0000 }!
+same <= seen want =>
+seen |< byte 0001 >|
+want |< plus 0001 >|
+plus [+ byte 0122 +]
+byte (: 0122 0000 :)
+tied <= orig nowH =>
+orig |< 0244 0008 >|
+nowH |< 0252 0008 >|

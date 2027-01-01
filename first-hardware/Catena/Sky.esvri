@@ -1,0 +1,273 @@
+::0008
+# A strip ends at the next change of color or at 256 rows.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! (: :) RANG
+
+:MAIN
+wide |< 0524 0004 >|
+high |< 0528 0004 >|
+base |< 0532 0004 >|
+line |< 0568 0008 >|
+part [* line 0057 *]
+seam [/ part 0100 /]
+blue <? base seam ?>
+airB <? base line ?>
+haze [- airB blue -]
+land [- 0001 airB -]
+
+topH [* haze seam *]
+topG [* land line *]
+from [+ topH topG +]
+endB [* blue seam *]
+endH [* haze line *]
+endG [* land high *]
+skyE [+ endB endH +]
+stop [+ skyE endG +]
+span [- stop from -]
+good <? 0000 span ?>
+zero <= span 0000 =>
+full [+ span zero +]
+
+left [- stop base -]
+more <? 0256 left ?>
+drop [- left 0256 -]
+trim [* more drop *]
+take [- left trim -]
+upto [+ base take +]
+last <= upto high =>
+rest [- 0001 last -]
+iter [* rest upto *]
+next [+ 0008 last +]
+kind [+ 0001 0000 +]
+back [* good live *]
+live <? base high ?>
+
+rows (: take 0000 :)
+xOne [* rows 0000 *]
+xTwo [+ xOne wide +]
+yOne [+ base rows +]
+yTwo [+ yOne 0001 +]
+rise [- yOne from -]
+step [* rise 0255 *]
+fade [/ step full /]
+stay [- 0255 fade -]
+
+# Lower sky belongs to both sides of the seam.
+peak [* blue stay *]
+skyA [* blue fade *]
+skyB [* haze stay *]
+pale [+ skyA skyB +]
+mist [* haze fade *]
+afar [* land stay *]
+near [* land fade *]
+
+redA [* peak 0078 *]
+redB [* pale 0162 *]
+redC [* mist 0242 *]
+redD [* afar 0171 *]
+redE [* near 0118 *]
+redF [+ redA redB +]
+redG [+ redF redC +]
+redH [+ redD redE +]
+redI [+ redG redH +]
+redJ [+ redI 0127 +]
+redV [/ redJ 0255 /]
+
+grnA [* peak 0144 *]
+grnB [* pale 0204 *]
+grnC [* mist 0218 *]
+grnD [* afar 0191 *]
+grnE [* near 0157 *]
+grnF [+ grnA grnB +]
+grnG [+ grnF grnC +]
+grnH [+ grnD grnE +]
+grnI [+ grnG grnH +]
+grnJ [+ grnI 0127 +]
+grnV [/ grnJ 0255 /]
+
+bluA [* peak 0184 *]
+bluB [* pale 0216 *]
+bluC [* mist 0173 *]
+bluD [* afar 0169 *]
+bluE [* near 0144 *]
+bluF [+ bluA bluB +]
+bluG [+ bluF bluC +]
+bluH [+ bluD bluE +]
+bluI [+ bluG bluH +]
+bluJ [+ bluI 0127 +]
+bluV [/ bluJ 0255 /]
+
+byte [* redV 0256 *]
+pair [+ byte grnV +]
+pack [* pair 0256 *]
+tint [+ pack bluV +]
+
+::0009
+# The sun stays at heading one. Draw the largest ring first.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <~ ~> SLT_
+! <= => SAME
+! (: :) RANG
+! (| |) ROOT
+
+:MAIN
+wide |< 0524 0004 >|
+high |< 0528 0004 >|
+ring |< 0532 0004 >|
+sine |< 0544 0008 >|
+cose |< 0552 0008 >|
+midX |< 0560 0008 >|
+line |< 0568 0008 >|
+lens |< 0576 0008 >|
+
+east [* 0392 cose *]
+west [* 0946 sine *]
+side [- east west -]
+sunA [* 0392 sine *]
+sunB [* 0946 cose *]
+away [+ sunA sunB +]
+live <~ 0000 away ~>
+zero <= away 0000 =>
+safe [+ away zero +]
+dist [* side lens *]
+turn [/ dist safe /]
+sunX [+ midX turn +]
+lift [/ high 0008 /]
+sunY [- line lift -]
+
+disc [/ high 0045 /]
+span [- 0008 ring -]
+diam [* disc span *]
+half [/ diam 0002 /]
+loXx [- sunX half -]
+hiXx [+ sunX half +]
+left <~ loXx wide ~>
+rght <~ negO hiXx ~>
+negO [- 0000 0001 -]
+seen [* left rght *]
+show [* live seen *]
+more <? ring 0006 ?>
+draw [* more show *]
+jump [* draw 0002 *]
+next [- 0011 jump -]
+plus [+ ring 0001 +]
+iter [* draw plus *]
+kind [+ 0001 0000 +]
+back <? ring 0007 ?>
+
+# The width of a row is twice the chord half-length plus its center pixel.
+both [* half 0002 *]
+many [* both show *]
+rows [+ many 0001 +]
+offs (: rows 0000 :)
+rise [- offs half -]
+rad2 [* half half *]
+dySq [* rise rise *]
+chrd [- rad2 dySq -]
+rech (| chrd 0000 |)
+xMin [- sunX rech -]
+xMax [+ sunX rech +]
+xEnd [+ xMax 0001 +]
+xOne [* show xMin *]
+xTwo [* show xEnd *]
+yOne [+ sunY rise +]
+yTwo [+ yOne 0001 +]
+
+rimA <= ring 0000 =>
+rimB <= ring 0001 =>
+rimC <= ring 0002 =>
+rimD <= ring 0003 =>
+rimE <= ring 0004 =>
+rimF <= ring 0005 =>
+rimG <= ring 0006 =>
+sunC [* rimA 0004 *]
+sunD [* rimB 0008 *]
+sunE [* rimC 0014 *]
+sunF [* rimD 0022 *]
+sunG [* rimE 0033 *]
+sunH [* rimF 0049 *]
+sunI [* rimG 0255 *]
+mixA [+ sunC sunD +]
+mixB [+ sunE sunF +]
+mixC [+ sunG sunH +]
+mixD [+ mixA mixB +]
+mixE [+ mixC sunI +]
+glow [+ mixD mixE +]
+shad [- 0255 glow -]
+
+# Blend each ring with the sky at this row, never with the previous ring.
+part [* line 0057 *]
+seam [/ part 0100 /]
+blue <? yOne seam ?>
+haze [- 0001 blue -]
+topH [* haze seam *]
+endB [* blue seam *]
+endH [* haze line *]
+stop [+ endB endH +]
+full [- stop topH -]
+skip <= full 0000 =>
+norm [+ full skip +]
+base [- yOne topH -]
+step [* base 0255 *]
+fade [/ step norm /]
+stay [- 0255 fade -]
+peak [* blue stay *]
+skyA [* blue fade *]
+skyB [* haze stay *]
+pale [+ skyA skyB +]
+mist [* haze fade *]
+
+redA [* peak 0078 *]
+redB [* pale 0162 *]
+redC [* mist 0242 *]
+redD [+ redA redB +]
+redE [+ redD redC +]
+redF [+ redE 0127 +]
+redG [/ redF 0255 /]
+redH [* redG shad *]
+redI [* glow 0255 *]
+redJ [+ redH redI +]
+redK [+ redJ 0127 +]
+redV [/ redK 0255 /]
+
+grnA [* peak 0144 *]
+grnB [* pale 0204 *]
+grnC [* mist 0218 *]
+grnD [+ grnA grnB +]
+grnE [+ grnD grnC +]
+grnF [+ grnE 0127 +]
+grnG [/ grnF 0255 /]
+grnH [* grnG shad *]
+grnI [* glow 0247 *]
+grnJ [+ grnH grnI +]
+grnK [+ grnJ 0127 +]
+grnV [/ grnK 0255 /]
+
+bluA [* peak 0184 *]
+bluB [* pale 0216 *]
+bluC [* mist 0173 *]
+bluD [+ bluA bluB +]
+bluE [+ bluD bluC +]
+bluF [+ bluE 0127 +]
+bluG [/ bluF 0255 /]
+bluH [* bluG shad *]
+bluI [* glow 0211 *]
+bluJ [+ bluH bluI +]
+bluK [+ bluJ 0127 +]
+bluV [/ bluK 0255 /]
+
+byte [* redV 0256 *]
+pair [+ byte grnV +]
+pack [* pair 0256 *]
+tint [+ pack bluV +]

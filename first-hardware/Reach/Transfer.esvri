@@ -1,0 +1,26 @@
+! |< >| READ
+! <= => SAME
+! <? ?> LT__
+! &{ }& BITS
+:MAIN
+born |< 0000 0008 >|
+this |< 0008 0008 >|
+done |< 0016 0008 >|
+okay |< 0024 0008 >|
+used |< 0032 0008 >|
+pane |< 0040 0008 >|
+exit |< 0048 0008 >|
+code |< 0056 0008 >|
+live <= born this =>
+draw <= done 0984 =>
+pass <= okay 0001 =>
+same <= used pane =>
+curr <= pane 0003 =>
+path &{ same curr }&
+free <? exit 0002 ?>
+good <= code 0000 =>
+auth &{ live path }&
+last &{ draw pass }&
+open &{ free good }&
+have &{ auth last }&
+back &{ have open }&

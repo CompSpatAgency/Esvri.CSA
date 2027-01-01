@@ -1,0 +1,11 @@
+! |< >| READ
+! [+ +] PLUS
+! <= => SAME
+:MAIN
+here |< 0000 0008 >|
+ownA |< 0008 0008 >|
+ownB |< 0136 0008 >|
+hitA <= here ownA =>
+pick <= here ownB =>
+hits [+ hitA pick +]
+back <= hits 0001 =>

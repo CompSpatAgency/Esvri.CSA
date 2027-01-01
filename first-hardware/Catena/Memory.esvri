@@ -1,0 +1,68 @@
+::0002
+# Two 8-byte fields precede the descriptors. Use the firmware's stride.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+! (: :> KEEP
+! >{ }> HIGH
+
+:MAIN
+wide |< 0000 0008 >|
+many |< 0008 0008 >|
+rows (: many 0000 :)
+offs [* rows wide *]
+desc [+ offs 0016 +]
+atLo [+ desc 0008 +]
+atPg [+ desc 0024 +]
+atFl [+ desc 0032 +]
+kind |< desc 0004 >|
+addr |< atLo 0008 >|
+page |< atPg 0008 >|
+flag |< atFl 0008 >|
+
+# Free, write-back capable, outside runtime memory.
+free <= kind 0007 =>
+bits &{ flag 0008 }&
+fast <= bits 0008 =>
+high &{ flag topB }&
+keep <= high 0000 =>
+twoG [* 2048 mega *]
+topB [* twoG four *]
+four [* twoG 0002 *]
+mega [* 1024 1024 *]
+area &{ free fast }&
+real &{ area keep }&
+lowr <? addr mega ?>
+safe <= lowr 0000 =>
+limt [* 4078 mega *]
+byte [* page 4096 *]
+ends [+ addr byte +]
+over <? limt ends ?>
+land <= over 0000 =>
+room <? need page ?>
+need [- span 0001 -]
+fitA &{ safe land }&
+fitB &{ real room }&
+okay &{ fitA fitB }&
+
+# Take the upper end of the largest fitting run, breaking ties by address.
+list (: page okay :>
+most >{ list 0000 }>
+same <= most page =>
+pick &{ same okay }&
+tops (: ends pick :>
+ceil >{ tops 0000 }>
+take [* span 4096 *]
+base [- ceil take -]
+back <? 0000 most ?>
+span [+ 0016 0001 +]
+lenB [* most 4096 *]
+lowB [- ceil lenB -]
+rate [* 1000 1000 *]
+next [+ 0003 0000 +]
+
