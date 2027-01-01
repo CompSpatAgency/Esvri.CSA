@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+QEMU=${QEMU:-qemu-system-x86_64}
+options=$("$QEMU" -display help 2>&1) || { echo "$options" >&2; exit 1; }
+if echo "$options" | grep -qx sdl; then
+    screen=sdl
+elif echo "$options" | grep -qx gtk; then
+    screen=gtk
+else
+    echo 'Esvri needs a QEMU window. Install QEMU with SDL or GTK.' >&2
+    exit 1
+fi
+
+serial=null
+if [ "${1:-}" = control ]; then serial=stdio; fi
+echo 'Esvri / Catena Loom'
+echo 'Click inside the QEMU window to move. Close the window to finish.'
+echo 'W S  forward / back     A D  left / right     R V  up / down'
+echo 'Q E  turn left / right     H  hide or show controls'
+exec "$QEMU" -machine q35,accel=tcg -cpu max -smp 1 -m 512M \
+    -nodefaults -name Esvri.CSA -display "$screen" -device VGA,xres=1024,yres=768 -nic none -no-reboot -monitor none -serial "$serial" \
+    -drive if=pflash,format=raw,readonly=on,file=firmware/OVMF_CODE_4M.fd \
+    -drive if=pflash,format=raw,snapshot=on,file=firmware/OVMF_VARS_4M.fd \
+    -drive if=ide,format=raw,media=cdrom,readonly=on,file=Esvri.iso -boot order=d

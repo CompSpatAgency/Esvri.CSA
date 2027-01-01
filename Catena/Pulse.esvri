@@ -1,0 +1,76 @@
+::0003
+# One visit per timer interrupt. Input is a byte from the serial port, or zero.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! [% %] REM_
+
+:MAIN
+tick |< 0000 0008 >|
+char |< 0008 0008 >|
+used |< 0016 0008 >|
+idle |< 0024 0008 >|
+room |< 0032 0008 >|
+base |< 0040 0008 >|
+down |< 0048 0008 >|
+step |< 0056 0008 >|
+none <= hand 0000 =>
+plus <= char 0043 =>
+less <= char 0045 =>
+askV <= char 0063 =>
+mask [- 0000 0033 -]
+caps &{ char mask }&
+togl <= caps 0080 =>
+same <= togl idle =>
+hold [- 0001 same -]
+
+# A manual request has priority over a scheduled visit.
+free <= hold 0000 =>
+auto &{ none free }&
+part [% tick 0032 %]
+turn <= part 0000 =>
+open &{ auto turn }&
+full <= used room =>
+zero <= used 0000 =>
+more <? used room ?>
+some <? 0000 used ?>
+stay &{ down some }&
+mode |{ full stay }|
+rise [- 0001 mode -]
+want &{ open rise }&
+drop &{ open mode }&
+take |{ want plus }|
+give |{ drop less }|
+gain &{ take more }&
+loss &{ give some }&
+grow [+ used gain +]
+live [- grow loss -]
+span [* live 4096 *]
+prev [* used 4096 *]
+from [+ base prev +]
+into [+ base span +]
+next [+ 0003 0000 +]
+
+both |{ plus less }|
+read |{ askV togl }|
+hand |{ read both }|
+emit |{ open hand }|
+mark [+ step emit +]
+back <= over 0000 =>
+over <? room live ?>
+
+# A clock visit starts the world. Later visits can pass on a key.
+scan |< 4088 0001 >|
+frst <= tick 0001 =>
+late <? 0001 tick ?>
+keyD <? 0000 scan ?>
+hitK &{ late keyD }&
+init [* frst 0004 *]
+send [* hitK 0005 *]
+work [+ init send +]
+

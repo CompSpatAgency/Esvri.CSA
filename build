@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+root=$PWD
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+cat World/enter.s Loom/loom.s Loom/sections.s World/view.s World/display.s \
+    World/raster.s World/hud.s Core/serial.s Core/authority.s Core/wake.s \
+    Core/pages.s Core/clock.s Core/keys.s Core/video.s Core/run.s World/start.s > "$out/core.s"
+as --64 --defsym CORE=1 -o "$out/core.o" "$out/core.s"
+ld -m elf_x86_64 -s --build-id=none -T Core/core.ld -o "$out/CORE.ELF" "$out/core.o"
+
+cat Loom/loom.s Reach/load.s > "$out/loader.s"
+as --64 -o "$out/loader.o" "$out/loader.s"
+as --64 -o "$out/entry.o" Reach/entry.s
+ld -mi386pep -s --no-insert-timestamp --subsystem 10 --image-base 0x1000000 \
+    -e reach -o "$out/BOOTX64.EFI" "$out/entry.o" "$out/loader.o"
+
+cp Catena/Reach.esvri "$out/RULE.CAT"
+cat Catena/Handoff.esvri Catena/Memory.esvri Catena/Pulse.esvri \
+    Catena/Screen.esvri Catena/Authority.esvri Catena/Loom.esvri Catena/View.esvri \
+    Catena/Sky.esvri Catena/Ground.esvri > "$out/LOOM.CAT"
+cd "$out"
+as --64 --defsym efi="$(wc -c <BOOTX64.EFI)" --defsym core="$(wc -c <CORE.ELF)" \
+    --defsym rule="$(wc -c <RULE.CAT)" --defsym loom="$(wc -c <LOOM.CAT)" \
+    -o disc.o "$root/Reach/disc.s"
+objcopy -O binary -j .data disc.o Esvri.iso
+mv Esvri.iso "$root/"

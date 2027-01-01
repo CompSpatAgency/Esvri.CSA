@@ -1,0 +1,107 @@
+::0007
+# The first 524 bytes are still the frame. Width and height follow it.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+kind [+ 0000 0000 +]
+next [+ 0008 0000 +]
+iter [+ 0000 0000 +]
+back <? head 0016 ?>
+head |< 0500 0001 >|
+wide |< 0524 0004 >|
+tall |< 0528 0004 >|
+upAt |< 0504 0004 >|
+rawX |< 0492 0004 >|
+rawZ |< 0496 0004 >|
+
+# The grid and sun share one rotation.
+part &{ head 0007 }&
+flip <? 0004 part ?>
+same <= flip 0000 =>
+rest [- 0008 part -]
+near [* same part *]
+fold [* flip rest *]
+sPos [+ near fold +]
+cPos [- 0004 sPos -]
+sOne <= sPos 0001 =>
+sTwo <= sPos 0002 =>
+sTri <= sPos 0003 =>
+sAll <= sPos 0004 =>
+cOne <= cPos 0001 =>
+cTwo <= cPos 0002 =>
+cTri <= cPos 0003 =>
+cAll <= cPos 0004 =>
+sinA [* sOne 0392 *]
+sinB [* sTwo 0724 *]
+sinC [* sTri 0946 *]
+sinD [* sAll 1024 *]
+cosA [* cOne 0392 *]
+cosB [* cTwo 0724 *]
+cosC [* cTri 0946 *]
+cosD [* cAll 1024 *]
+sinE [+ sinA sinB +]
+sinF [+ sinC sinD +]
+cosE [+ cosA cosB +]
+cosF [+ cosC cosD +]
+sinG [+ sinE sinF +]
+cosG [+ cosE cosF +]
+side [+ head 0004 +]
+turn &{ side 0015 }&
+sNeg <? 0007 head ?>
+cNeg <? 0007 turn ?>
+sDbl [* sNeg 0002 *]
+cDbl [* cNeg 0002 *]
+sDir [- 0001 sDbl -]
+cDir [- 0001 cDbl -]
+
+# Sine, cosine, centre, horizon, lens, eye, X, Z, help.
+setA [* sinG sDir *]
+setB [* cosG cDir *]
+setC [/ wide 0002 /]
+line [* tall 0044 *]
+setD [/ line 0100 /]
+lens [* tall 0004 *]
+setE [/ lens 0005 /]
+setF [+ upAt 1650 +]
+word [* 0256 0256 *]
+wrap [* word word *]
+half [/ wrap 0002 /]
+xLow <? rawX half ?>
+zLow <? rawZ half ?>
+xNeg [- 0001 xLow -]
+zNeg [- 0001 zLow -]
+xAdj [* xNeg wrap *]
+zAdj [* zNeg wrap *]
+setG [- rawX xAdj -]
+setH [- rawZ zAdj -]
+show |< 0536 0004 >|
+keyV |< 0540 0002 >|
+mask [- 0000 0033 -]
+caps &{ keyV mask }&
+togl <= caps 0072 =>
+setI <= show togl =>
+
+::0031
+# H leaves the pose alone.
+! [+ +] PLUS
+! |< >| READ
+! <= => SAME
+
+:MAIN
+back <= size 0564 =>
+take [+ 0524 0000 +]
+room [+ 0524 0000 +]
+dest [+ 0500 0000 +]
+wide [+ 0001 0000 +]
+give |< dest 0001 >|
+view [+ 0496 0000 +]
+draw [+ 0007 0000 +]
+wait [+ 0001 0000 +]
+next [+ 0018 0000 +]

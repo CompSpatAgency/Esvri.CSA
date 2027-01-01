@@ -1,0 +1,14 @@
+at $200
+hex 74 to fore
+at $281
+fore is here
+hex 90
+back is here
+at $300
+hex EB to back
+hex E8 jump next
+hex E9 jump fore
+hex 0F85 jump back
+next is here
+hex 90
+at $800

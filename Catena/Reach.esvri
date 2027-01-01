@@ -1,0 +1,161 @@
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+! <[ ]> LEFT
+! <[ )> RGHT
+! &{ }! EVRY
+! |{ }? SOME
+! (: :# SIZE
+
+:MAIN
+back &{ head body }&
+body &{ good seen }&
+good &{ each disj }&
+each &{ pass 0000 }!
+disj &{ free 0000 }!
+seen |{ hitX 0000 }?
+
+hitX &{ span exec }&
+span &{ loOK hiOK }&
+loOK <= lowr 0000 =>
+lowr <? entr addr ?>
+hiOK <? entr disk ?>
+exec &{ flag 0001 }&
+
+disk [+ addr fnum +]
+
+pass &{ sane mapS }&
+sane &{ fitA fitB }&
+fitA &{ fits safe }&
+fitB &{ file alok }&
+safe &{ vchk perm }&
+perm <= both 0000 =>
+both <= mask 0003 =>
+mask &{ flag 0003 }&
+vchk &{ high vadd }&
+high <= belo 0000 =>
+belo <? addr base ?>
+vadd <= wrap 0000 =>
+wrap <? mend addr ?>
+mend [+ addr mnum +]
+base [- 0000 half -]
+half [* bigg 1024 *]
+bigg [* 2048 1024 *]
+fits &{ full live }&
+live <? 0000 mnum ?>
+full <= long 0000 =>
+long <? mnum fnum ?>
+file &{ fadd inbd }&
+fadd <= roll 0000 =>
+roll <? fend foff ?>
+inbd <= over 0000 =>
+over <? size fend ?>
+fend [+ foff fnum +]
+
+alok &{ powr same }&
+powr &{ more just }&
+more <? 0000 algn ?>
+just <= bits 0000 =>
+bits &{ algn less }&
+less [- algn 0001 -]
+same <= voff fmOd =>
+voff &{ addr less }&
+fmOd &{ foff less }&
+
+free <= ovlp 0000 =>
+ovlp &{ here ther }&
+here <? begL endR ?>
+ther <? begR endL ?>
+begL <[ addr 0000 ]>
+begR <[ addr 0000 )>
+endL <[ mend 0000 ]>
+endR <[ mend 0000 )>
+
+flag |< flAt 0004 >|
+foff |< foAt 0008 >|
+addr |< vaAt 0008 >|
+fnum |< fsAt 0008 >|
+mnum |< msAt 0008 >|
+algn |< alAt 0008 >|
+flAt [+ load 0004 +]
+foAt [+ load 0008 +]
+vaAt [+ load 0016 +]
+fsAt [+ load 0032 +]
+msAt [+ load 0040 +]
+alAt [+ load 0048 +]
+load (: rows keep :>
+keep <= kind 0001 =>
+kind |< rows 0004 >|
+rows [+ phof step +]
+step [* indx wide *]
+indx (: many 0000 :)
+
+head &{ form hdrS }&
+form &{ sigA sigB }&
+sigA &{ magA magB }&
+sigB &{ conf arch }&
+magA &{ okA1 okA2 }&
+magB &{ okB1 okB2 }&
+okA1 <= bytA 0127 =>
+okA2 <= bytB 0069 =>
+okB1 <= bytC 0076 =>
+okB2 <= bytD 0070 =>
+bytA |< 0000 0001 >|
+bytB |< 0001 0001 >|
+bytC |< 0002 0001 >|
+bytD |< 0003 0001 >|
+conf &{ clsV endV }&
+clsV <= clas 0002 =>
+endV &{ litV verV }&
+litV <= data 0001 =>
+verV <= vers 0001 =>
+clas |< 0004 0001 >|
+data |< 0005 0001 >|
+vers |< 0006 0001 >|
+arch &{ type cpuV }&
+type <= mode 0002 =>
+cpuV <= mach 0062 =>
+mode |< 0016 0002 >|
+mach |< 0018 0002 >|
+hdrS &{ lent tblV }&
+lent &{ hdrV rowV }&
+hdrV <? 0063 size ?>
+rowV &{ widV cntV }&
+widV <= wide 0056 =>
+cntV &{ notZ fewr }&
+notZ <? 0000 many ?>
+fewr <? nseg 0017 ?>
+nseg (: load 0000 :#
+tblV &{ addV topV }&
+addV <= wrpH 0000 =>
+wrpH <? last phof ?>
+topV <= offH 0000 =>
+offH <? size last ?>
+last [+ phof lenH +]
+lenH [* many wide *]
+entr |< 0024 0008 >|
+phof |< 0032 0008 >|
+wide |< 0054 0002 >|
+many |< 0056 0002 >|
+
+mapS &{ edge pres }&
+edge <= skew 0000 =>
+skew &{ addr 4095 }&
+pres <? 0000 attr ?>
+
+jump [+ entr 0000 +]
+from [+ foff 0000 +]
+dest [+ addr 0000 +]
+take [+ fnum 0000 +]
+need [+ mnum 0000 +]
+room &{ upTo pMsk }&
+upTo [+ need 4095 +]
+pMsk [- 0000 4096 -]
+attr &{ flag 0007 }&

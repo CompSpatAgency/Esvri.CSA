@@ -1,0 +1,318 @@
+! [] 0
+! -> 1
+! [+] 2
+! [-] 3
+! [*] 4
+! [&] 5
+! [|] 6
+! << 7
+! >> 8
+! == 9
+! u< A
+! s< B
+! [..> C
+! <..] D
+! <()> E
+! (.. F
+! ..) 10
+
+# z 0
+# one 1
+# two 2
+# four 4
+# six 6
+# eight 8
+# nine 9
+# ten A
+# step 10
+# lf A
+# sp 20
+# note 23
+# money 24
+# quote 22
+# zero 30
+# capA 41
+# alpha 61
+# endaz 7B
+# byteMax FF
+# longMax FFFFFFFF
+# negMin 80000000
+# top 800
+# limit 2000
+# names 2800
+# end 3000
+# sig 5A4D
+# sevenF 7F
+# absMin 80
+# count 40
+# code1 41
+# code2 42
+# code3 43
+# code4 44
+# code5 45
+# code6 46
+# code7 47
+# code8 48
+# code9 49
+# code10 4A
+# code11 4B
+# code12 4C
+# code13 4D
+# code14 4E
+# code15 4F
+# code16 50
+# code17 51
+# code18 52
+
+= At at
+= Raw hex
+= Byte byte
+= Long long
+= Wide wide
+= To to
+= Jump jump
+= Diff diff
+= Need need
+= Fits fits
+= Is is
+= Here here
+= Plus plus
+= Less less
+= By by
+
+~ sink 0
+~ pass 0
+~ pos 0
+~ cur 0
+~ free 0
+~ ch 0
+~ val 0
+~ islit 0
+~ bits 0
+~ pack 0
+~ digit 0
+~ test 0
+~ addr 0
+~ ptr 0
+~ key 0
+~ lhs 0
+~ x 0
+~ y 0
+~ rel 0
+~ width 0
+~ until 0
+~ low 0
+~ low32 0
+~ op 0
+~ first 0
+~ hi 0
+
+: start [-] z absMin z low . math
+: neg [-] z negMin z low32 . math
+: begin -> names z z free . .
+: again -> z z z pos . .
+: fresh -> two z z cur . .
+: line -> z z z width . .
+: reset -> z z z rel . .
+: next (.. z z z sink word head
+: head == islit z z sink . syntax
+: eof == val z z sink finish .
+: a1 == val At z sink place .
+: a2 == val Raw z sink raw .
+: a3 == val Byte z sink byte .
+: a4 == val Long z sink long .
+: a5 == val Wide z sink wide .
+: a6 == val To z sink to .
+: a7 == val Jump z sink jump .
+: a8 == val Diff z sink diff .
+: a9 == val Need z sink need .
+: a10 == val Fits z sink fits .
+: define -> val z z lhs . .
+: isword (.. z z z sink word isit
+: isit == islit z z sink . syntax
+: isname == val Is z sink . syntax
+: rhs (.. z z z sink expr search
+: search -> lhs z z key . .
+: lookup (.. z z z sink find found
+: found == ptr free z sink new .
+: check == pass z z sink twice .
+: same [+] ptr eight z addr . math
+: meaning [..> addr eight z test . bounds
+: changed == test val z sink line altered
+: new == pass z z sink . altered
+: room u< free end z sink . tooMany
+: keep <..] free eight key sink . bounds
+: ahead [+] free eight z addr . math
+: held <..] addr eight val sink . bounds
+: plus16 [+] free step z free line math
+
+: diff (.. z z z sink pair differ
+: differ == first val z sink demand line
+: need (.. z z z sink pair equal
+: equal == first val z sink line demand
+: fits (.. z z z sink pair within
+: within u< val first z sink demand line
+: pair (.. z z z sink expr hold
+: hold -> val z z first . .
+: other (.. z z z sink expr ret
+: place (.. z z z sink expr forward
+: forward u< val cur z sink reverse .
+: inside u< top val z sink bounds .
+: move -> val z z cur line .
+
+: raw (.. z z z sink skip nonempty
+: nonempty u< sp ch z sink more badhex
+: more (.. z z z sink nibble high
+: high << digit four z hi . .
+: nextdig (.. z z z sink nibble join
+: join [|] hi digit z val . .
+: rawroom u< cur top z sink . bounds
+: rawtrip == pass z z sink rawmove .
+: rawpos [+] limit cur z addr . math
+: putraw <..] addr one val sink . bounds
+: rawmove [+] cur one z cur . math
+: rawend (.. z z z sink peek rawnext
+: rawnext u< sp ch z sink more line
+
+: to -> one z z rel byte .
+: jump -> one z z rel long .
+: byte -> one z z width field .
+: long -> four z z width field .
+: wide -> eight z z width field .
+: field (.. z z z sink expr extent
+: extent [+] cur width z until . math
+: fitfield u< top until z sink bounds .
+: measure == pass z z sink advance .
+: relative == rel z z sink literal .
+: target u< val top z sink . dest
+: distance <()> val cur width val . callfail
+: isshort == width one z sink . put
+: lower s< val low z sink reach .
+: upper s< sevenF val z sink reach put
+: literal == width eight z sink put .
+: isbyte == width one z sink . either
+: maxbyte u< byteMax val z sink range put
+: either u< longMax val z sink . put
+: sign s< val z z sink . range
+: minlong s< val low32 z sink range put
+: put [+] limit cur z addr . math
+: emit <..] addr width val sink . bounds
+: advance -> until z z cur line .
+
+: expr (.. z z z sink word select
+: select == islit z z sink . ret
+: plus == val Plus z sink args .
+: less == val Less z sink args .
+: by == val By z sink args resolve
+: args -> val z z op . .
+: left (.. z z z sink atom keepx
+: keepx -> val z z x . .
+: right (.. z z z sink atom which
+: which == op Plus z sink add .
+: minus == op Less z sink sub mul
+: add [+] x val z val ret math
+: sub [-] x val z val ret math
+: mul [*] x val z val ret math
+: atom (.. z z z sink word simple
+: simple == islit z z sink resolve ret
+: resolve == val z z sink syntax .
+: here == val Here z sink offset .
+: name -> val z z key . .
+: ask (.. z z z sink find known
+: known == ptr free z sink absent .
+: value [+] ptr eight z addr . math
+: load [..> addr eight z val ret bounds
+: absent == pass z z sink . missing
+: defer == width z z sink missing .
+: standin -> z z z val ret .
+: offset -> cur z z val ret .
+: find -> names z z ptr . .
+: morekey == ptr free z sink ret .
+: takekey [..> ptr eight z test . bounds
+: compare == key test z sink ret .
+: nextkey [+] ptr step z ptr morekey math
+
+: peek u< pos limit z sink . input
+: fetch [..> pos one z ch ret bounds
+: skip (.. z z z sink peek what
+: what == ch z z sink ret .
+: hash == ch note z sink comment .
+: space u< sp ch z sink ret .
+: stepin [+] pos one z pos skip math
+: comment [+] pos one z pos . math
+: notein (.. z z z sink peek endnote
+: endnote == ch z z sink ret .
+: newline == ch lf z sink skip comment
+
+: word (.. z z z sink skip empty
+: empty -> z z z val . .
+: kind -> z z z islit . .
+: wordlen -> z z z bits . .
+: atEnd == ch z z sink ret .
+: number == ch money z sink dollars .
+: quoted == ch quote z sink quotes .
+: letter u< sp ch z sink . ret
+: loweraz u< ch alpha z sink badname .
+: upperaz u< ch endaz z sink . badname
+: length u< bits count z sink . badname
+: shift << ch bits z pack . .
+: append [|] val pack z val . .
+: bigger [+] bits eight z bits . math
+: skipchar [+] pos one z pos . math
+: another (.. z z z sink peek letter
+
+: quotes [+] pos ten z addr . math
+: quoteend u< addr limit z sink . input
+: closing [+] pos nine z addr . math
+: readq [..> addr one z test . bounds
+: last == test quote z sink . badquote
+: data [+] pos one z addr . math
+: copy [..> addr eight z val . bounds
+: past [+] pos ten z pos . math
+: sep (.. z z z sink peek separate
+: separate u< sp ch z sink badquote numeric
+: dollars [+] pos one z pos . math
+: hexloop (.. z z z sink peek hexcheck
+: hexcheck u< sp ch z sink . enough
+: roomhex u< bits step z sink . badhex
+: digitin (.. z z z sink nibble times
+: times << val four z val . .
+: combine [|] val digit z val . .
+: howmany [+] bits one z bits hexloop math
+: enough == bits z z sink badhex numeric
+: numeric -> one z z islit ret .
+: nibble (.. z z z sink peek before
+: before [+] pos one z pos . math
+: small u< ch zero z sink badhex .
+: decimal [-] ch zero z digit . math
+: isdec u< digit ten z sink ret .
+: isa u< ch capA z sink badhex .
+: hexval [-] ch capA z digit . math
+: ishex u< digit six z sink . badhex
+: hexdig [+] digit ten z digit ret math
+: ret ..) z z z sink syntax syntax
+
+: finish == cur top z sink . size
+: second == pass z z sink . publish
+: repeat -> one z z pass again .
+: publish <..] limit two sig sink . bounds
+: success [] one z z sink success success
+: syntax [] code1 z z sink syntax syntax
+: twice [] code2 z z sink twice twice
+: altered [] code3 z z sink altered altered
+: tooMany [] code4 z z sink tooMany tooMany
+: demand [] code5 z z sink demand demand
+: reverse [] code6 z z sink reverse reverse
+: bounds [] code7 z z sink bounds bounds
+: badhex [] code8 z z sink badhex badhex
+: dest [] code9 z z sink dest dest
+: reach [] code10 z z sink reach reach
+: range [] code11 z z sink range range
+: math [] code12 z z sink math math
+: missing [] code13 z z sink missing missing
+: input [] code14 z z sink input input
+: badname [] code15 z z sink badname badname
+: badquote [] code16 z z sink badquote badquote
+: size [] code17 z z sink size size
+: callfail [] code18 z z sink callfail callfail
+% start

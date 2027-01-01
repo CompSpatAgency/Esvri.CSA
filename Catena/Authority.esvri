@@ -1,0 +1,127 @@
+::0006
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+! &{ }! EVRY
+
+:MAIN
+wide |< 0000 0008 >|
+tall |< 0008 0008 >|
+tick |< 0016 0008 >|
+work |< 0024 0008 >|
+sent |< 0032 0008 >|
+char |< 0040 0008 >|
+idle <= sent 0000 =>
+wake <= work 0004 =>
+hear <= work 0005 =>
+live <? 0000 sent ?>
+keyD <? 0000 char ?>
+then &{ keyD live }&
+once &{ idle wake }&
+more &{ then hear }&
+turn |{ once more }|
+time <? 0000 tick ?>
+open &{ turn time }&
+
+# 18 is the continuation. 17 starts a blank world and then drops out.
+slot (: 0032 0000 :)
+look [+ slot 0208 +]
+have |< look 0001 >|
+part <? slot 0017 ?>
+seed <= slot 0017 =>
+keep <= slot 0018 =>
+tail <? 0018 slot ?>
+help <= slot 0031 =>
+isHn <= char 0104 =>
+also <= help isHn =>
+uses &{ tail also }&
+move &{ uses more }&
+init &{ seed once }&
+view |{ part keep }|
+pick |{ init move }|
+side |{ pick view }|
+pass &{ have side }&
+lend (: slot pass :>
+
+# Only range 1 (Loom and world code) is executable.
+rows (: 0006 0000 :)
+step [* rows 0024 *]
+type [+ step 0064 +]
+addr [+ step 0072 +]
+many [+ step 0080 +]
+role |< type 0008 >|
+base |< addr 0008 >|
+room |< many 0008 >|
+text <= role 0001 =>
+book <= role 0002 =>
+data <= text 0000 =>
+able &{ data open }&
+safe <= book 0000 =>
+draw <= role 0006 =>
+rest <= draw 0000 =>
+area [* wide tall *]
+plus [+ area 1023 +]
+need [/ plus 1024 /]
+full <= room need =>
+fits &{ full draw }&
+okay |{ rest fits }|
+each &{ okay 0000 }!
+back &{ each open }&
+
+page [* rest room *]
+copy [* draw need *]
+span [+ page copy +]
+fill &{ draw open }&
+edit |{ rest fill }|
+both &{ able safe }&
+save &{ both edit }&
+user [* open 0004 *]
+read |{ user 0001 }|
+give [* save 0002 *]
+bits |{ read give }|
+mega [* 1024 1024 *]
+twoG [* 2048 mega *]
+four [* 0002 twoG *]
+high [* four twoG *]
+stop [* high data *]
+mask |{ bits stop }|
+wait [* open 0256 *]
+next [+ 0010 0000 +]
+
+::0010
+# Revoke the grants before deciding whether to show the frame.
+! |< >| READ
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+
+:MAIN
+code |< 0000 0008 >|
+trap |< 0008 0008 >|
+priv |< 0016 0008 >|
+took |< 0024 0008 >|
+wait |< 0032 0008 >|
+left |< 0040 0008 >|
+from |< 0048 0008 >|
+into |< 0056 0008 >|
+done <= code 0001 =>
+door <= trap 0128 =>
+user <= priv 0003 =>
+time <? took wait ?>
+gone <= left 0000 =>
+same <= from into =>
+sent &{ done door }&
+free &{ user gone }&
+when &{ same time }&
+held &{ free when }&
+show &{ sent held }&
+back <= size 0064 =>
+

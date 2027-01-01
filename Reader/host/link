@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+p=$1
+mkdir "$p"
+opts=()
+if test "$2" = runtime;then
+ name=runtime
+ opts=(-T source/runtime.ld)
+else
+ name=maker
+ cp "$2" "$p/empty.efi"
+ cp "$3" "$p/sheet.in"
+ cp "$4" "$p/graph.in"
+ cp "$5" "$p/approved.in"
+fi
+as --64 -I "$p" source/$name.s -o "$p/a.o"
+ld -mi386pep -s --no-insert-timestamp --subsystem 10 --image-base 0x1000000 \
+   "${opts[@]}" -e start -o "$p/a.efi" "$p/a.o"

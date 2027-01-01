@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+here=$PWD
+export OVMF="$(cd ../firmware && pwd)"
+qemu=$(command -v "${QEMU:-qemu-system-x86_64}") || { echo "Can't find QEMU" >&2; exit 1; }
+export QEMU="$(realpath "$qemu")"
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+cp -R source approval cases host "$work/"
+cd "$work"
+mkdir inputs
+cc -O2 -Wall -fPIC -shared host/watch.c -o inputs/watch.so
+
+bash host/link empty runtime
+bash host/link make empty/a.efi source/reading.esvri source/reader.esvri approval/reader.esvri
+node host/run.mjs make make/a.efi reader
+cmp reader/product.efi "$here/reader.efi"
+
+for name in edges beyond; do
+    packet=inputs/$name
+    cp "cases/$name.esvri" "$packet"
+    test "$(wc -c < "$packet")" -le 8192
+    truncate -s 8192 "$packet"
+    node host/run.mjs run reader/product.efi "$name" "$packet"
+done
+cmp edges/product.efi cases/edges.bin
+# 0x2d0c holds the guest's return code. 0x4a means the target is out of reach.
+test "$(od -An -tx1 -j $((0x2d0c)) -N1 beyond/memory | tr -d '[:space:]')" = 4a
+test ! -e beyond/product.efi
+echo 'Reader matches. $281 fits. $282 refused.'

@@ -1,0 +1,218 @@
+::0011
+# Metre lines, X then Z. The last four are the outer edges.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! [% %] REM_
+! <~ ~> SLT_
+! <= => SAME
+! &{ }& BITS
+! |{ }| EITH
+! (: :) RANG
+! (: :> KEEP
+
+:MAIN
+kind [+ 0002 0000 +]
+next [+ 0012 0000 +]
+iter [+ 0000 0000 +]
+back <~ 0000 lens ~>
+sine |< 0544 0008 >|
+cose |< 0552 0008 >|
+midX |< 0560 0008 >|
+line |< 0568 0008 >|
+lens |< 0576 0008 >|
+high |< 0584 0008 >|
+camX |< 0592 0008 >|
+camZ |< 0600 0008 >|
+
+base [* 0022 1000 *]
+edge [+ base 0491 +]
+lowV [- 0000 edge -]
+rows (: 0094 0000 :)
+vert &{ rows 0001 }&
+horz [- 0001 vert -]
+pair [/ rows 0002 /]
+last <~ 0044 pair ~>
+grid [- 0001 last -]
+mark [- pair 0022 -]
+step [* mark 1000 *]
+metr [* grid step *]
+wall <= pair 0045 =>
+gate <= pair 0046 =>
+sign [- gate wall -]
+ends [* sign edge *]
+atMM [+ metr ends +]
+left [- lowV atMM -]
+rght [- edge atMM -]
+relX [- atMM camX -]
+relZ [- atMM camZ -]
+xaOf [* left horz *]
+zaOf [* left vert *]
+xbOf [* rght horz *]
+zbOf [* rght vert *]
+xAmm [+ relX xaOf +]
+zAmm [+ relZ zaOf +]
+xBmm [+ relX xbOf +]
+zBmm [+ relZ zbOf +]
+
+# Rotate the ends into the camera's side and depth axes.
+xaCs [* xAmm cose *]
+xaSn [* xAmm sine *]
+zaCs [* zAmm cose *]
+zaSn [* zAmm sine *]
+xbCs [* xBmm cose *]
+xbSn [* xBmm sine *]
+zbCs [* zBmm cose *]
+zbSn [* zBmm sine *]
+aLat [+ xaCs zaSn +]
+aDep [- xaSn zaCs -]
+bLat [+ xbCs zbSn +]
+bDep [- xbSn zbCs -]
+aSid [/ aLat 1024 /]
+aDst [/ aDep 1024 /]
+bSid [/ bLat 1024 /]
+bDst [/ bDep 1024 /]
+
+remV [% mark 0005 %]
+full <= remV 0000 =>
+bold [* full grid *]
+dark [+ bold last +]
+pale [- 0001 dark -]
+farM [* dark 0054 *]
+metM [+ farM 0016 +]
+farV [* metM 1000 *]
+near [+ 0450 0000 +]
+cutA <~ aDst near ~>
+cutB <~ bDst near ~>
+endA <~ farV aDst ~>
+endB <~ farV bDst ~>
+hide &{ cutA cutB }&
+gone &{ endA endB }&
+skip |{ hide gone }|
+show <= skip 0000 =>
+
+# Cut against the near plane first. A parallel line needs no division.
+delX [- bSid aSid -]
+delZ [- bDst aDst -]
+para <= delZ 0000 =>
+safe [+ delZ para +]
+disA [- near aDst -]
+disB [- near bDst -]
+addA [* disA cutA *]
+addB [* disB cutB *]
+lenA [* addA delX *]
+lenB [* addB delX *]
+offA [/ lenA safe /]
+offB [/ lenB safe /]
+newA [+ aSid offA +]
+newB [+ bSid offB +]
+depA [+ aDst addA +]
+depB [+ bDst addB +]
+
+# The far cut uses the shortened line.
+dxAB [- newB newA -]
+dzAB [- depB depA -]
+flat <= dzAB 0000 =>
+span [+ dzAB flat +]
+gapA [- farV depA -]
+gapB [- farV depB -]
+subA [* gapA endA *]
+subB [* gapB endB *]
+mulA [* subA dxAB *]
+mulB [* subB dxAB *]
+adjA [/ mulA span /]
+adjB [/ mulB span /]
+latA [+ newA adjA +]
+latB [+ newB adjB +]
+dstA [+ depA subA +]
+dstB [+ depB subB +]
+magA [* latA lens *]
+magB [* latB lens *]
+rise [* high lens *]
+sidA [/ magA dstA /]
+sidB [/ magB dstB /]
+lowA [/ rise dstA /]
+lowB [/ rise dstB /]
+pixA [+ midX sidA +]
+pixB [+ midX sidB +]
+rowA [+ line lowA +]
+rowB [+ line lowB +]
+
+redA [* pale 0114 *]
+redB [* bold 0101 *]
+redC [* last 0078 *]
+grnA [* pale 0151 *]
+grnB [* bold 0140 *]
+grnC [* last 0118 *]
+bluA [* pale 0138 *]
+bluB [* bold 0127 *]
+bluC [* last 0107 *]
+redD [+ redA redB +]
+grnD [+ grnA grnB +]
+bluD [+ bluA bluB +]
+redV [+ redC redD +]
+grnV [+ grnC grnD +]
+bluV [+ bluC bluD +]
+hiBy [* redV 0256 *]
+rgBy [+ hiBy grnV +]
+midB [* rgBy 0256 *]
+inkV [+ midB bluV +]
+
+xOne (: pixA show :>
+xTwo (: pixB show :>
+yOne (: rowA show :>
+yTwo (: rowB show :>
+tint (: inkV show :>
+
+::0012
+# Four strokes and the centre dot.
+! |< >| READ
+! [+ +] PLUS
+! [- -] SUB_
+! [* *] MUL_
+! [/ /] QUOT
+! <? ?> LT__
+! <= => SAME
+! &{ }& BITS
+! (: :) RANG
+
+:MAIN
+kind [+ 0002 0000 +]
+next [+ 0000 0000 +]
+iter [+ 0000 0000 +]
+back <? 0000 tall ?>
+midX |< 0560 0008 >|
+tall |< 0528 0004 >|
+base [* tall 0052 *]
+midY [/ base 0100 /]
+rows (: 0005 0000 :)
+mark <? rows 0004 ?>
+dots <= rows 0004 =>
+vert &{ rows 0001 }&
+horz [- 0001 vert -]
+flip &{ rows 0002 }&
+sign [- flip 0001 -]
+side [* mark sign *]
+step [* side 0003 *]
+stop [* side 0008 *]
+offX [* step horz *]
+offY [* step vert *]
+endX [* stop horz *]
+endY [* stop vert *]
+xOne [+ midX offX +]
+xTwo [+ midX endX +]
+yOne [+ midY offY +]
+yTwo [+ midY endY +]
+redA [* 0051 0256 *]
+grnA [+ redA 0080 +]
+bluA [* grnA 0256 *]
+dark [+ bluA 0077 +]
+redB [* 0176 0256 *]
+grnB [+ redB 0231 +]
+bluB [* grnB 0256 *]
+lite [+ bluB 0211 +]
+line [* mark dark *]
+spot [* dots lite *]
+tint [+ line spot +]
